@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140d0f">
+<title>Koltuk '90</title>
+<meta name="claude:search" content="Koltuk '90, 1990-2000 Türkiye'sinde geçen bir başbakanlık simülasyonu oyunu. Oyuncu makam odasında çalan telefona, faksa, kapıya, evraka ve televizyondaki haberlere gerçek zamanlı yanıt verir; ordu, ekonomi, halk, medya ve koalisyon ortağı göstergelerini dengede tutar.">
+</head>
+<body>
+<header id="top">
+  <h1>KOLTUK '90</h1>
+  <div id="cal"><b id="date"></b><span id="gov"></span><span id="bread"></span></div>
+  <div id="ctl"><button id="bPause" type="button">Duraklat</button><button id="bSpeed" type="button" aria-pressed="false">2x hız</button><button id="bSound" type="button" aria-pressed="true">Ses</button></div>
+</header>
+<section id="meters" aria-label="Göstergeler"></section>
+<main id="stage" aria-label="Makam odası"><canvas id="room" aria-hidden="true"></canvas><div id="spots"></div><div id="halt">Duraklatıldı</div></main>
+<section id="news" aria-live="polite"><h2>Günün manşetleri</h2><ol id="log"></ol></section>
+<p id="note">Olaylar gerçek, kişiler ve partiler kurgusal. Ekmek fiyatı ve göstergeler oyun değeridir, resmi veri değildir.</p>
+
+<div class="ov show" id="ovStart"><div class="sheet" role="dialog" aria-modal="true">
+  <div class="src"><span>Başbakanlık</span><span>Ocak 1990</span></div>
+  <h2>Koltuğa hoş geldiniz, Sayın Başbakan</h2>
+  <p>Önünüzde on bir yıl var: 1990'dan 2000'in sonuna. Telefon çalacak, faks kâğıt kusacak, kapı çalınacak, evrak birikecek, televizyon kötü haber verecek. Parlayan eşyaya tıklayın ve kararınızı verin. Bakmadığınız iş kendi kendine patlar.</p>
+  <ul>
+    <li>Beş gösterge var: Ordu, Ekonomi, Halk, Medya, Ortak. Biri sıfırlanırsa Meclis'te güvenoyu ararsınız.</li>
+    <li>Güvenoyu çıkmazsa hükümet düşer, sekiz ay muhalefette beklersiniz.</li>
+    <li>Ağır olaylarda oyun durur. Orada espri yok, yalnızca tavrınız var.</li>
+  </ul>
+  <p>Olaylar gerçek. Kişiler ve partiler kurgusal.</p>
+  <button class="go" id="bStart" type="button">Göreve başla</button>
+</div></div>
+
+<div class="ov" id="ovEv"><div class="sheet card" id="card" role="dialog" aria-modal="true" aria-labelledby="evT">
+  <div id="art"></div>
+  <div class="body">
+    <div class="src"><span id="evSrc"></span><span id="evDate"></span></div>
+    <h2 id="evT"></h2><p id="evX"></p>
+    <div class="opts" id="evO"></div>
+    <button class="later" id="evLater" type="button">Sonra bakarım</button>
+  </div>
+</div></div>
+
+<div class="ov" id="ovMec"><div class="sheet hall" role="dialog" aria-modal="true" aria-labelledby="mecH">
+  <div class="src"><span>Türkiye Büyük Millet Meclisi</span><span id="mecT"></span></div>
+  <h2 id="mecH"></h2><p id="mecX"></p>
+  <canvas id="hall" tabindex="0" role="button" aria-label="Meclis sıraları. Enter ile bir kararsız vekili ikna edin."></canvas>
+  <div id="mecBar"><i></i></div><p id="mecS" role="status"></p>
+</div></div>
+
+<div class="ov" id="ovFall"><div class="sheet front" role="dialog" aria-modal="true">
+  <div class="mast">MANŞET</div><div class="src"><span>Son baskı</span><span id="fallD"></span></div>
+  <h2 id="fallH"></h2><p id="fallX"></p><ul id="fallL"></ul>
+  <button class="go" id="bBack" type="button"></button>
+</div></div>
+
+<div class="ov" id="ovEnd"><div class="sheet" role="dialog" aria-modal="true">
+  <div class="src"><span>31 Aralık 2000</span><span>Karne</span></div>
+  <h2 id="endH"></h2><p id="endX"></p><div class="stat" id="endS"></div>
+  <div class="opts"><button id="bCopy" type="button">Sonucu kopyala</button><button id="bAgain" type="button">Baştan oyna</button></div>
+</div></div>
+
+<button id="paper" type="button" aria-label="Gazeteyi kapat">
+  <span class="mast">MANŞET</span><span class="src"><span>Ertesi günün manşeti</span><span id="pDate"></span></span>
+  <strong id="pHead"></strong><span class="cols"><canvas id="pPic" width="96" height="56"></canvas><i></i><i></i></span><span class="chips" id="pChips"></span>
+</button>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

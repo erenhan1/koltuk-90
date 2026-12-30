@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koltuk '90</title>
+<meta name="claude:search" content="Koltuk '90, 1990-2000 Türkiye'sinde geçen bir başbakanlık simülasyonu oyunu prototipi. Oyuncu makam odasında çalan telefona, faksa, kapıya, evraka ve televizyondaki haberlere gerçek zamanlı yanıt verir; ordu, ekonomi, halk, medya ve koalisyon ortağı göstergelerini dengede tutar. Koyu ahşap ve yeşil masa görünümlü, gazete manşetli bir siyaset ve kriz yönetimi oyunu.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Playfair+Display:wght@800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: tek sütun makam odası. Üstte takvim ve göstergeler, ortada beş eşya, altta manşet şeridi. Tek tema: 90'lar devlet dairesi. */
+  --wood:#2a1b12; --wood-hi:#44301f; --felt:#1d3a31; --felt-hi:#2a5346;
+  --paper:#ebe4d0; --ink:#1b1712; --phone:#c2261c; --brass:#cfa64a; --crt:#8fc3e0;
+  --display:"Playfair Display",Georgia,"Times New Roman",serif;
+  --doc:"IBM Plex Mono","Courier New",monospace;
+  --ui:"IBM Plex Sans","Segoe UI",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--wood);color:var(--paper);font-family:var(--ui);font-size:15px;line-height:1.45;
+  background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 86px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--crt);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.brand{font-family:var(--display);font-weight:900;font-size:26px;letter-spacing:.5px;color:var(--brass);margin:0}
+.cal{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;font-family:var(--doc);font-variant-numeric:tabular-nums}
+.cal b{font-size:18px;color:var(--paper)}
+.cal span{color:#c9bfa5;font-size:13px}
+.ctl{display:flex;gap:8px}
+.ctl button{background:var(--wood-hi);border:1px solid #6b5137;border-radius:4px;padding:6px 12px;font-size:13px}
+.ctl button[aria-pressed="true"]{background:var(--brass);color:var(--ink);border-color:var(--brass)}
+.monthbar{height:4px;background:#170e09;border-radius:2px;overflow:hidden}
+.monthbar i{display:block;height:100%;width:0;background:var(--brass)}
+</style>
+<header class="top">
+  <h1 class="brand">KOLTUK '90</h1>
+  <div class="cal"><b id="date">Ocak 1990</b><span id="gov">1. hükümet</span><span id="bread">Ekmek 500 TL</span></div>
+  <div class="ctl">
+    <button id="bPause" type="button">Duraklat</button>
+    <button id="bSpeed" type="button" aria-pressed="false">2x hız</button>
+    <button id="bSound" type="button" aria-pressed="true">Ses</button>
+  </div>
+</header>
+<div class="monthbar" aria-hidden="true"><i id="mbar"></i></div>
+
+<style>
+.meters{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.meter{background:#1a100a;border:1px solid #57402b;border-radius:4px;padding:8px 10px;position:relative}
+.meter .n{display:flex;justify-content:space-between;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:#d8cdb2}
+.meter .n b{font-family:var(--doc);font-variant-numeric:tabular-nums;color:var(--paper)}
+.meter .bar{height:8px;background:#0d0705;border-radius:2px;margin-top:6px;overflow:hidden}
+.meter .bar i{display:block;height:100%;background:var(--brass);transition:width .4s}
+.meter.low{border-color:var(--phone)}
+.meter.low .bar i{background:var(--phone)}
+.meter.low .n::after{content:"TEHLİKE";position:absolute;right:8px;bottom:-8px;background:var(--phone);color:#fff;font-size:9px;padding:1px 5px;border-radius:2px;letter-spacing:.6px}
+.meter .d{position:absolute;right:8px;top:-10px;font-family:var(--doc);font-size:12px;font-weight:600;padding:0 5px;border-radius:2px;opacity:0;transition:opacity .3s}
+.meter .d.up{background:#2f6b4f;color:#fff;opacity:1}
+.meter .d.dn{background:var(--phone);color:#fff;opacity:1}
+@media (max-width:640px){.meters{grid-template-columns:repeat(2,1fr)}.meter:last-child{grid-column:1/-1}}
+</style>
+<section class="meters" id="meters" aria-label="Göstergeler"></section>
+
+<style>
+.room{background:var(--felt);border:6px solid #1a100a;border-radius:6px;padding:16px;display:grid;gap:12px;
+  grid-template-columns:repeat(4,1fr);grid-template-areas:"tv tv tel fax" "tv tv kapi evrak";
+  box-shadow:inset 0 0 60px rgba(0,0,0,.45)}
+.prop{position:relative;background:var(--felt-hi);border:1px solid #3d6f5f;border-radius:4px;padding:12px 10px 10px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;min-height:138px;text-align:center}
+.prop svg{width:74px;height:60px}
+.prop .lab{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#cfe3d8}
+.prop .what{font-family:var(--doc);font-size:12px;min-height:34px;color:var(--paper)}
+.prop .cnt{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;border-radius:12px;background:var(--phone);color:#fff;
+  font-family:var(--doc);font-weight:600;font-size:13px;display:none;align-items:center;justify-content:center;padding:0 6px}
+.prop .fuse{position:absolute;left:0;bottom:0;height:5px;background:var(--phone);width:0;border-radius:0 0 0 3px}
+.prop.on{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass);animation:ring .5s infinite alternate}
+.prop.on .cnt{display:flex}
+.prop:not(.on){cursor:default;opacity:.78}
+@keyframes ring{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+#p-tv{grid-area:tv;justify-content:center}
+#p-tel{grid-area:tel}#p-fax{grid-area:fax}#p-kapi{grid-area:kapi}#p-evrak{grid-area:evrak}
+.crt{width:100%;max-width:380px;aspect-ratio:4/3;background:#0b1820;border:10px solid #15110d;border-radius:14px;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background-image:repeating-linear-gradient(0deg,rgba(143,195,224,.07) 0 1px,transparent 1px 3px)}
+.crt .ch{position:absolute;top:8px;left:10px;font-family:var(--doc);font-size:11px;color:var(--crt)}
+.crt .now{padding:10px 12px;font-family:var(--doc);font-size:13px;color:var(--crt);text-align:left}
+.crt .band{background:var(--phone);color:#fff;font-size:11px;font-weight:600;letter-spacing:1px;padding:3px 10px;text-align:left}
+@media (max-width:640px){.room{grid-template-columns:repeat(2,1fr);grid-template-areas:"tv tv" "tel fax" "kapi evrak"}}
+</style>
+<section class="room" aria-label="Makam odası">
+  <button class="prop" id="p-tv" type="button">
+    <span class="crt"><span class="ch">TV 1</span><span class="now" id="tvnow">Yayın akışı: Haberler, hava durumu, ardından yerli film.</span><span class="band" id="tvband">HABER BÜLTENİ</span></span>
+    <span class="lab">Televizyon</span><span class="cnt"></span><i class="fuse"></i>
+  </button>
+  <button class="prop" id="p-tel" type="button">
+    <svg viewBox="0 0 74 60" aria-hidden="true"><path d="M10 50h54l-6-22H16z" fill="#c2261c"/><rect x="6" y="10" width="62" height="12" rx="6" fill="#9c1d15"/><circle cx="37" cy="38" r="9" fill="#ebe4d0"/><circle cx="37" cy="38" r="3" fill="#c2261c"/></svg>
+    <span class="lab">Kırmızı telefon</span><span class="what"></span><span class="cnt"></span><i class="fuse"></i>
+  </button>
+  <button class="prop" id="p-fax" type="button">
+    <svg viewBox="0 0 74 60" aria-hidden="true"><rect x="20" y="2" width="34" height="26" fill="#ebe4d0"/><path d="M25 9h24M25 15h24M25 21h16" stroke="#1b1712" stroke-width="2"/><rect x="6" y="24" width="62" height="30" rx="3" fill="#8d8674"/><rect x="12" y="32" width="24" height="6" fill="#1b1712"/><circle cx="52" cy="42" r="4" fill="#cfa64a"/></svg>
+    <span class="lab">Faks</span><span class="what"></span><span class="cnt"></span><i class="fuse"></i>
+  </button>
+  <button class="prop" id="p-kapi" type="button">
+    <svg viewBox="0 0 74 60" aria-hidden="true"><rect x="18" y="2" width="38" height="56" fill="#6b4425"/><rect x="23" y="7" width="28" height="20" fill="#573619"/><rect x="23" y="32" width="28" height="21" fill="#573619"/><circle cx="48" cy="31" r="3" fill="#cfa64a"/></svg>
+    <span class="lab">Kapı</span><span class="what"></span><span class="cnt"></span><i class="fuse"></i>
+  </button>
+  <button class="prop" id="p-evrak" type="button">
+    <svg viewBox="0 0 74 60" aria-hidden="true"><rect x="14" y="14" width="44" height="40" fill="#c9c0a6" transform="rotate(-6 36 34)"/><rect x="16" y="10" width="44" height="42" fill="#ebe4d0"/><path d="M22 18h32M22 25h32M22 32h32M22 39h18" stroke="#1b1712" stroke-width="2"/><circle cx="48" cy="42" r="6" fill="none" stroke="#c2261c" stroke-width="2"/></svg>
+    <span class="lab">Evrak</span><span class="what"></span><span class="cnt"></span><i class="fuse"></i>
+  </button>
+</section>
+
+<style>
+.log{background:var(--paper);color:var(--ink);border-radius:3px;padding:12px 16px}
+.log h2{font-family:var(--display);font-weight:900;font-size:18px;margin:0 0 6px;border-bottom:3px double var(--ink);padding-bottom:4px}
+.log ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-family:var(--doc);font-size:13px}
+.log li span{color:#6c6250;margin-right:8px}
+.note{font-size:12px;color:#b9ad92;margin:0}
+</style>
+<section class="log" aria-live="polite">
+  <h2>Günün manşetleri</h2>
+  <ol id="log"><li><span>Ocak 1990</span>Yeni hükümet göreve başladı. Makam odasında ilk gün.</li></ol>
+</section>
+<p class="note">Prototip. Olaylar gerçek, kişiler ve partiler kurgusal. Ekmek fiyatı ve göstergeler oyun değeridir, resmi veri değildir.</p>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,6,4,.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:10;overflow:auto}
+.ov.show{display:flex}
+.ov.heavy{background:rgba(0,0,0,.95)}
+.sheet{background:var(--paper);color:var(--ink);max-width:560px;width:100%;border-radius:3px;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6);max-height:100%;overflow:auto}
+.sheet .src{font-family:var(--doc);font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:#6c6250;display:flex;justify-content:space-between;gap:10px}
+.sheet h2{font-family:var(--display);font-weight:900;font-size:26px;line-height:1.15;margin:8px 0 10px;text-wrap:balance}
+.sheet p{font-family:var(--doc);font-size:14px;margin:0 0 14px;max-width:62ch}
+.sheet ul{margin:0 0 14px;padding-left:18px;font-family:var(--doc);font-size:13px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button,.go{background:var(--ink);color:var(--paper);border:0;border-radius:3px;padding:11px 14px;text-align:left;font-weight:500}
+.opts button:hover,.go:hover{background:#3a3125}
+.later{background:none;border:0;color:#6c6250;text-decoration:underline;margin-top:10px;padding:4px 0;font-size:13px}
+.ov.heavy .sheet{background:#111;color:#ddd;border:1px solid #444}
+.ov.heavy .sheet .src{color:#999}
+.ov.heavy .opts button{background:#ddd;color:#111}
+.stat{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 14px;font-family:var(--doc);font-size:13px}
+.stat div{border:1px solid #b5ab90;padding:8px 10px}
+.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+#mecSvg{width:100%;height:auto;display:block;margin:6px 0 10px}
+#mecSvg circle{stroke:#1b1712;stroke-width:1}
+#mecSvg .y{fill:#2f6b4f}#mecSvg .n{fill:#8d8674}#mecSvg .u{fill:#cfa64a;cursor:pointer;animation:blink .6s infinite alternate}
+@keyframes blink{to{fill:#fff3c9}}
+.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);background:var(--paper);color:var(--ink);max-width:520px;width:calc(100% - 32px);
+  padding:12px 16px;border-radius:2px;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:20;transition:transform .35s;border-top:4px double var(--ink)}
+.toast.show{transform:translate(-50%,0)}
+.toast small{font-family:var(--doc);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#6c6250}
+.toast strong{display:block;font-family:var(--display);font-weight:900;font-size:20px;line-height:1.15;margin:3px 0 6px;text-wrap:balance}
+.chips{display:flex;flex-wrap:wrap;gap:6px;font-family:var(--doc);font-size:12px}
+.chips span{padding:1px 6px;border-radius:2px;background:#2f6b4f;color:#fff}
+.chips span.dn{background:var(--phone)}
+</style>
+
+<div class="ov show" id="ovStart"><div class="sheet">
+  <div class="src"><span>Başbakanlık</span><span>Ocak 1990</span></div>
+  <h2>Koltuğa hoş geldiniz, Sayın Başbakan</h2>
+  <p>Önünüzde on bir yıl var: 1990'dan 2000'in sonuna. Telefon çalacak, faks kâğıt kusacak, kapı çalınacak, evrak birikecek, televizyon kötü haber verecek. Parlayan eşyaya tıklayın ve kararınızı verin. Bakmadığınız iş kendi kendine patlar.</p>
+  <ul>
+    <li>Beş gösterge var: Ordu, Ekonomi, Halk, Medya, Ortak. Biri sıfırlanırsa Meclis'te güvenoyu ararsınız.</li>
+    <li>Güvenoyu çıkmazsa hükümet düşer, sekiz ay muhalefette beklersiniz.</li>
+    <li>Ağır olaylarda oyun durur. Orada espri yok, yalnızca tavrınız var.</li>
+  </ul>
+  <p>Olaylar gerçek. Kişiler ve partiler kurgusal.</p>
+  <button class="go" id="bStart" type="button">Göreve başla</button>
+</div></div>
+
+<div class="ov" id="ovEv"><div class="sheet">
+  <div class="src"><span id="evSrc"></span><span id="evDate"></span></div>
+  <h2 id="evT"></h2><p id="evX"></p>
+  <div class="opts" id="evO"></div>
+  <button class="later" id="evLater" type="button">Sonra bakarım</button>
+</div></div>
+
+<div class="ov" id="ovMec"><div class="sheet">
+  <div class="src"><span>Türkiye Büyük Millet Meclisi</span><span id="mecT"></span></div>
+  <h2 id="mecH">Güvenoyu</h2>
+  <p id="mecX"></p>
+  <svg id="mecSvg" viewBox="0 0 400 200" role="img" aria-label="Meclis sıraları"></svg>
+  <p id="mecS"></p>
+</div></div>
+
+<div class="ov" id="ovFall"><div class="sheet">
+  <div class="src"><span>Son baskı</span><span id="fallD"></span></div>
+  <h2 id="fallH"></h2><p id="fallX"></p>
+  <ul id="fallL"></ul>
+  <button class="go" id="bBack" type="button">Yeniden hükümeti kur</button>
+</div></div>
+
+<div class="ov" id="ovEnd"><div class="sheet">
+  <div class="src"><span>31 Aralık 2000</span><span>Karne</span></div>
+  <h2 id="endH"></h2><p id="endX"></p>
+  <div class="stat" id="endS"></div>
+  <div class="opts"><button id="bCopy" type="button">Sonucu kopyala</button><button id="bAgain" type="button">Baştan oyna</button></div>
+</div></div>
+
+<div class="toast" id="toast" role="status"><small>Ertesi günün manşeti</small><strong id="toastH"></strong><div class="chips" id="toastC"></div></div>
+
+<script>
+"use strict";
+// ---------- content ----------
+// Effects order: [Ordu, Ekonomi, Halk, Medya, Ortak]
+const MN=["Ordu","Ekonomi","Halk","Medya","Ortak"];
+const AY=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const CH={tv:"Televizyon",tel:"Kırmızı telefon",fax:"Faks",kapi:"Kapı",evrak:"Evrak"};
+const E=[];
+function ev(y,mo,ch,t,x,o,heavy){E.push({id:"s"+E.length,mi:(y-1990)*12+mo-1,ch,t,x,o,heavy:!!heavy,auto:!!heavy});return E[E.length-1];}
+const H=true;
+
+ev(1990,1,"tv","Ankara'da suikast","Tanınmış bir hukuk profesörü evinin önünde silahlı saldırıda öldürüldü. Ülke şokta.",[
+ ["Cenazeye katıl, soruşturmayı bizzat takip et",[0,0,4,2,0],"Başbakan cenazede: Failler bulunacak"],
+ ["Yazılı açıklamayla yetin",[0,0,-5,-4,0],"Makamdan tek satırlık açıklama"]],H);
+ev(1990,3,"tv","Gazeteciye suikast","İstanbul'da büyük bir gazetenin yöneticisi ve şoförü evinin önünde öldürüldü.",[
+ ["Özel soruşturma ekibi kur",[-2,0,3,5,0],"Cinayete özel ekip"],
+ ["'Olayın üzerine gidiliyor' de",[0,0,-3,-6,0],"Basın soruyor: Sıra kimde?"]],H);
+ev(1990,5,"kapi","Çanak antenli misafir","Bir iş adamı kapıda. Almanya'dan uyduyla yayın yapan ilk özel televizyonu açmış. Devlet tekeli fiilen delindi. 'Bir sakıncası yoktur herhalde efendim?'",[
+ ["Göz yum, millet renklensin",[0,2,6,6,-3],"Çatılar çanak doldu, devlet kanalı yalnız kaldı"],
+ ["Yasakla, kanunsuz yayın bu",[2,0,-6,-6,2],"Hükümet antene savaş açtı, millet çanağı balkona sakladı"]]);
+ev(1990,8,"tel","Körfez'de kriz","Irak, Kuveyt'i işgal etti. Washington hatta: petrol boru hattını kapatmanızı istiyor. Hazine 'Kapatırsak milyarlar gider' diyor.",[
+ ["Vanayı kapat",[2,-9,-2,2,0],"Vana kapandı, fatura Hazine'ye"],
+ ["Oyala: 'Teknik heyet inceliyor'",[-3,3,0,-3,-2],"Ankara düşünüyor, dünya bekliyor"]]);
+ev(1990,12,"fax","Paşa'dan istifa mektubu","Genelkurmay Başkanı istifa etti. Körfez politikasında kendisine sorulmadan adım atılmasından rahatsız.",[
+ ["İstifayı kabul et, yeni komutan ata",[-8,0,2,2,0],"Karargâhta soğuk rüzgâr"],
+ ["Geri adım at, savaşa girme",[6,0,3,0,-4],"Ankara frene bastı"]]);
+ev(1991,1,"kapi","Madenciler yolda","On binlerce maden işçisi Zonguldak'tan Ankara'ya yürüyor. İçişleri Bakanı barikat için izninizi bekliyor.",[
+ ["Barikat kur, yürüyüşü durdur",[2,2,-8,-4,0],"Barikatta kar, ayaz ve öfke"],
+ ["Sendikayla masaya otur, zam ver",[0,-7,8,2,-2],"Madenci kazandı, bütçe düşünüyor"]]);
+ev(1991,1,"tel","Üs izni","Körfez'de savaş başladı. Müttefikler güneydeki üsten uçak kaldırmak istiyor.",[
+ ["İzin ver",[3,3,-6,0,-3],"Uçaklar gece boyu kalktı"],
+ ["İzin verme",[-3,-5,4,0,2],"Ankara 'hayır' dedi, müttefik surat astı"]]);
+ev(1991,4,"tv","Sınırda insan seli","Kuzey Irak'tan yüz binlerce sığınmacı dağları aşıp sınıra dayandı.",[
+ ["Sınırı aç, çadır kent kur",[0,-6,3,5,0],"Dağ başında çadır kent"],
+ ["Sınırı kapalı tut, yardımı öte yana gönder",[2,-2,-3,-5,0],"Sınırın iki yanında bekleyiş"]]);
+ev(1991,10,"tv","Erken seçim","Ülke sandığa gidiyor. Anketler başa baş.",[
+ ["Seçim ekonomisi: herkese zam",[0,-10,8,0,0],""],
+ ["Kasayı koru, icraatını anlat",[0,2,0,0,0],""]]).fn="sec";
+ev(1992,3,"tv","Kozlu'da facia","Zonguldak Kozlu'da maden ocağında grizu patladı. 263 madenci hayatını kaybetti.",[
+ ["Ocağa git, güvenlik yatırımı için ödenek ayır",[0,-6,5,3,0],"Kozlu yasta: Ocaklara denetim sözü"],
+ ["Başsağlığı mesajı yayımla",[0,0,-7,-5,0],"Kozlu yasta: Ankara uzakta"]],H);
+ev(1992,3,"tv","Erzincan depremi","Erzincan şiddetli bir depremle sarsıldı. Yüzlerce ölü, şehir merkezi ağır hasarlı.",[
+ ["Kriz masasını Erzincan'a taşı",[2,-5,5,3,0],"Hükümet Erzincan'da toplandı"],
+ ["Ankara'dan koordine et",[0,-2,-4,-3,0],"Depremzede soruyor: Çadır nerede?"]],H);
+ev(1992,9,"fax","Faili meçhuller","Güneydoğu'da yaşlı bir yazar sokak ortasında öldürüldü. Faili meçhul dosyaları kabarıyor. İçişleri 'Olaylar münferit' diyor.",[
+ ["Meclis araştırma komisyonu kurdur",[-6,0,4,5,-2],"Meclis faili meçhulleri araştıracak"],
+ ["Bakanın açıklamasıyla yetin",[2,0,-5,-6,0],"Dosyalar rafta kaldı"]],H);
+ev(1993,1,"tv","Bombalı suikast","Ülkenin en tanınmış araştırmacı gazetecisi, otomobiline yerleştirilen bombayla öldürüldü. Cenazede yüz binler yürüyor.",[
+ ["Cenazeye katıl, cinayeti çözme sözü ver",[0,0,5,4,0],"Yüz binler yürüdü: Söz verildi"],
+ ["Güvenlik gerekçesiyle katılma",[0,0,-8,-7,0],"Kalabalık soruyor: Devlet nerede?"]],H);
+ev(1993,2,"fax","Uçak düştü","Jandarma Genel Komutanı'nı taşıyan uçak Ankara'da kalkıştan kısa süre sonra düştü. Rapor 'buzlanma' diyor. Kulisler ikna olmuş değil.",[
+ ["Bağımsız bilirkişi iste",[-5,0,3,4,0],"Kaza dosyasına ikinci inceleme"],
+ ["Raporu kabul et",[2,0,-3,-4,0],"Dosya kapandı, sorular açık"]],H);
+ev(1993,4,"kapi","İnternet diye bir şey","Danışmanınız heyecanla içeri girdi: Ankara'da bir üniversite kiralık hatla Amerika'ya bağlanmış. 'Efendim, bilgisayarlar birbiriyle konuşuyor!'",[
+ ["Ödenek ver",[0,-2,2,3,0],"Devlet internete girdi, ne olduğunu soran çok"],
+ ["'Faksımız var ya' de",[0,1,0,-2,0],"Başbakan: Faks bize yeter"]]);
+ev(1993,4,"tv","Cumhurbaşkanı hayatını kaybetti","Cumhurbaşkanı ani bir kalp kriziyle öldü. Köşk boş, Ankara'da herkes hesap yapıyor.",[
+ ["Yas ilan et, seçimi aceleye getirme",[0,-2,3,2,2],"Ülke yasta"],
+ ["Hemen kendi adayını Köşk'e hazırla",[-2,0,-3,-2,-6],"Cenaze kalkmadan Köşk pazarlığı"]],H);
+ev(1993,4,"tv","Ümraniye'de çöp patlaması","İstanbul'da çöp dağında biriken metan gazı patladı. Gecekondular çöp altında kaldı, onlarca ölü var.",[
+ ["Vahşi depolamayı yasakla, belediyelere kaynak aktar",[0,-5,4,3,0],"Çöp dağlarına yasak geliyor"],
+ ["Sorumluluğu belediyeye havale et",[0,0,-5,-4,-2],"Ankara: Belediyenin işi"]],H);
+ev(1993,5,"tv","33 er","Bingöl yolunda, izne giden silahsız 33 er pusuya düşürülüp öldürüldü. Ateşkes beklentisi bitti.",[
+ ["Güvenlik zirvesini topla, ihmali soruştur",[-3,0,3,2,0],"Zirveden soruşturma kararı"],
+ ["Geniş çaplı operasyon emri ver",[5,-3,2,0,-2],"Bölgede geniş operasyon"]],H);
+ev(1993,6,"tel","Ortak partide yeni lider","Koalisyon ortağınızın başına bir iktisat profesörü geçti, kulislerdeki adı şimdiden 'Hanımefendi'. Hatta: 'Seçmenime söz verdim, bütçeyi konuşalım.'",[
+ ["Bütçeyi aç",[0,-6,4,2,6],"Kesenin ağzı açıldı"],
+ ["Önce hesabı gör",[0,3,-2,0,-6],"Ortaklar arasında soğuk hava"]]);
+ev(1993,7,"tv","Sivas","Sivas'ta bir şenlik için gelen yazar ve sanatçıların kaldığı otel, toplanan kalabalık tarafından ateşe verildi. Saatlerce müdahale edilmedi. Onlarca kişi öldü.",[
+ ["İhmali olan yetkilileri görevden al, bizzat hesap sor",[-3,0,5,4,-3],"Sivas'ta görevden almalar"],
+ ["Olayı küçülten bir açıklama yap",[0,0,-10,-8,-4],"Açıklama yarayı derinleştirdi"]],H);
+ev(1993,7,"tv","Başbağlar","Erzincan'ın bir köyü basıldı. Onlarca köylü öldürüldü, evler yakıldı.",[
+ ["Köye git, yeniden inşa için kaynak ayır",[2,-3,4,2,0],"Köy yeniden kurulacak"],
+ ["Bölgeye ek birlik gönder",[3,-2,1,0,0],"Bölgeye takviye"]],H);
+ev(1993,7,"evrak","Tekel bitiyor","Anayasa değişikliği masanızda: devletin radyo ve televizyon tekeli kalkıyor. Radyolar kapatılınca millet arabasına siyah kurdele takmıştı.",[
+ ["İmzala",[0,2,6,8,0],"Frekanslar serbest: Her mahalleye bir radyo"],
+ ["Bekletelim",[0,0,-6,-8,0],"Siyah kurdeleler antenlerde kaldı"]]);
+ev(1994,1,"tel","Uydu düştü","İlk haberleşme uydusu fırlatıldı ve okyanusa düştü. Bakan hatta: 'Efendim, sigortası vardı.'",[
+ ["'Yenisini atarız' de",[0,-2,2,-2,0],"Uydu okyanusta, moral yerinde"],
+ ["Bakanı canlı yayında azarla",[0,0,1,3,-5],"Başbakan fırça attı, uydu yine yok"]]);
+ev(1994,2,"kapi","Cep telefonu","İlk cep telefonu şebekesi açılıyor. Tanıtım için size tuğla büyüklüğünde bir cihaz getirdiler.",[
+ ["İlk aramayı canlı yayında yap",[0,2,3,4,0],"Başbakan cepten aradı: Alo, sesim geliyor mu?"],
+ ["'Kimse sokakta telefonla konuşmaz' de",[0,0,-1,-2,0],"Başbakan: Bu iş tutmaz"]]);
+ev(1994,3,"evrak","Dokunulmazlık","Meclis bir grup milletvekilinin dokunulmazlığını kaldırdı. Polis, vekilleri Meclis kapısında gözaltına almak için talimat bekliyor. Avrupa izliyor.",[
+ ["Gözaltına izin ver",[6,-2,-3,-4,2],"Vekiller Meclis kapısında polis aracına bindirildi"],
+ ["Tutuksuz yargılansınlar, bu görüntüyü verme",[-6,1,1,3,-3],"Vekiller kapıdan yürüyerek çıktı"]]);
+ev(1994,3,"tv","Yerel seçim","Yerel seçim sonuçları geldi: İstanbul ve Ankara dahil büyükşehirler 'Hoca'nın partisine geçti. Merkez partiler şaşkın.",[
+ ["Sonuca saygı duy, belediyelerle çalış",[-3,2,3,2,-2],"Ankara'dan yeni başkanlara tebrik"],
+ ["Belediyelerin ödeneğini kıs",[3,-2,-5,-3,1],"Belediyelere musluk kısıldı"]]);
+ev(1994,4,"evrak","5 Nisan kararları","Dolar bir gecede fırladı, üç banka battı, enflasyon üç haneli. Hazine acı reçeteyi getirdi: zam, zam, zam ve devalüasyon.",[
+ ["Paketi imzala",[0,14,-12,-4,-4],"5 Nisan sabahı: Her şeye zam"],
+ ["Ertele, seçim yeni bitti",[0,-14,3,0,2],"Paket rafa kalktı, dolar tavana çıktı"]]);
+ev(1994,8,"tel","Uydu bu sefer çıktı","İkinci uydu yörüngeye oturdu. Yayınlar artık Orta Asya'ya kadar ulaşıyor.",[
+ ["Tören düzenle",[0,-1,4,4,0],"Uzayda bir Türk uydusu"],
+ ["Sessizce sevin",[0,0,1,0,0],"Uydu yörüngede, tören yok"]]);
+ev(1995,3,"tv","Gazi Mahallesi","İstanbul'da bir mahallede kahvehaneler tarandı. Ardından çıkan olaylarda polis ateş açtı, çok sayıda kişi öldü. Olaylar başka semtlere yayılıyor.",[
+ ["Mahalleye git, ateş açanları açığa al",[-3,0,5,3,0],"Başbakan mahallede: Sorumlular yargılanacak"],
+ ["Yalnızca sokağa çıkma yasağı ilan et",[2,0,-7,-5,-2],"Yasak geldi, öfke dinmedi"]],H);
+ev(1995,3,"fax","Sınır ötesi harekât","Genelkurmay, on binlerce askerle Kuzey Irak'a harekât planını gönderdi. Avrupa'dan itiraz gelecek.",[
+ ["Onayla",[7,-5,2,0,0],"Ordu sınırı geçti"],
+ ["Kapsamı daralt",[-5,-1,0,1,0],"Harekât küçüldü, karargâh memnun değil"]]);
+ev(1995,3,"evrak","Gümrük Birliği","Brüksel'le Gümrük Birliği anlaşması imzaya hazır. Sanayici tedirgin, gazeteler 'Avrupalı olduk' manşetini hazırladı.",[
+ ["İmzala, kutla",[0,5,5,6,0],"Avrupa kapısı aralandı, zincir hâlâ takılı"],
+ ["Yerli sanayi için ertele",[0,-3,-2,-5,2],"Avrupa treni kalktı, Ankara peronda"]]);
+ev(1995,9,"kapi","Koalisyon çatırdıyor","Ortak partinin yeni genel başkanı kapıda, şartları ağır. Dışarıda yüz binlerce kamu işçisi grevde.",[
+ ["Şartları kabul et",[0,-5,2,0,10],"Koalisyon nefes aldı, bütçe nefessiz"],
+ ["Azınlık hükümeti dene",[0,0,-2,-2,-16],"Tek başına hükümet: Güvenoyu meçhul"]]);
+ev(1995,10,"tv","Dinar depremi","Afyon'un Dinar ilçesi depremle yıkıldı. Onlarca ölü, binlerce hasarlı bina.",[
+ ["Bölgeye git, kalıcı konut sözü ver",[0,-4,4,2,0],"Dinar'a kalıcı konut sözü"],
+ ["Valiliğe ödenek gönder",[0,-2,-2,-2,0],"Dinar'da kış kapıda"]],H);
+ev(1995,12,"tv","Genel seçim","Sandık günü. 'Hoca'nın partisi anketlerde birinci görünüyor.",[
+ ["Seçim ekonomisi: herkese zam",[0,-10,8,0,0],""],
+ ["Kasayı koru, icraatını anlat",[0,2,0,0,0],""]]).fn="sec";
+ev(1996,1,"tv","Gözaltında ölüm","Bir cenaze törenini izleyen genç bir muhabir gözaltına alındı, ertesi gün ölü bulundu.",[
+ ["Sorumlu polislerin yargılanmasının önünü aç",[-4,0,4,7,0],"Gazeteci cinayetinde polisler yargı önünde"],
+ ["'Duvardan düştü' açıklamasına sahip çık",[2,0,-7,-10,0],"Basın tek ses: Kim öldürdü?"]],H);
+ev(1996,1,"tv","İş dünyasına suikast","Ülkenin en büyük iş ailelerinden birinin üyesi, holding binasındaki ofisinde silahlı saldırıda öldürüldü.",[
+ ["Güvenlik zaafını soruştur",[-2,-2,3,3,0],"Suikastta ihmal soruşturması"],
+ ["Örgüte karşı operasyon emri ver",[3,-2,2,1,0],"Şehirde art arda operasyonlar"]],H);
+ev(1996,1,"tel","Kayalık krizi","Ege'de iki ıssız kayalık yüzünden donanmalar burun buruna. Gazeteciler helikopterle kayalığa bayrak dikti. Washington bir hatta, Paşa öbür hatta.",[
+ ["Komandoları yandaki kayalığa çıkar, sonra karşılıklı çekil",[6,-2,5,4,0],"Kayalıkta nöbet bitti: Herkes evine"],
+ ["Hemen geri çekil",[-8,0,-6,-5,-2],"Ege'de geri adım"]]);
+ev(1996,6,"kapi","Hoca kapıda","Meclis aritmetiği kilitlendi. 'Hoca' kapıda: birinci parti onun, ortaklık öneriyor. Karargâhta kaşlar çatık.",[
+ ["Ortaklığı kur",[-12,2,3,-4,14],"Dün 'asla' diyenler bugün aynı fotoğrafta"],
+ ["Reddet, başka formül ara",[5,-2,-2,2,-10],"Hükümet arayışı sürüyor"]]);
+ev(1996,11,"tv","Susurluk","Susurluk'ta bir Mercedes kamyona çarptı. Arabadan çıkanlar: bir emniyet müdürü, yıllardır aranan bir firari, eski bir güzellik kraliçesi. Sağ kurtulan tek kişi bir milletvekili. Bagajda susturuculu silahlar.",[
+ ["'Nereye uzanırsa uzansın' de, komisyon kur",[-7,0,7,8,-5],"Devlet aynaya baktı"],
+ ["Arabadakileri 'devlet için çalıştı' diye savun",[4,0,-9,-9,3],"Kaza büyüyor, Ankara küçülüyor"]]);
+ev(1997,2,"tv","Bir dakika karanlık","Her akşam 21.00'de milyonlarca ev ışıklarını söndürüyor. Tencere tava sesleri makamdan duyuluyor.",[
+ ["Mesajı aldım de, Susurluk dosyasını aç",[-4,0,7,5,-3],"Işıklar yandı: Dosya açılıyor"],
+ ["Eylemle alay et",[0,0,-9,-7,0],"Alay etti, ertesi akşam iki kat ev karardı"]]);
+ev(1997,2,"fax","Tanklar Sincan'da","Ankara'nın Sincan ilçesinden sabah saatlerinde tank konvoyu geçti. Karargâhın açıklaması: 'Tatbikata gidiyorlardı.'",[
+ ["İlçe belediye başkanını görevden aldır",[7,0,-2,2,-7],"Sincan'da başkan gitti, tanklar da"],
+ ["Tankların neden yürüdüğünü sor",[-9,0,2,-2,3],"Başbakan sordu, cevap gelmedi"]]);
+ev(1997,2,"evrak","28 Şubat","Dokuz saat süren Millî Güvenlik Kurulu toplantısından 18 maddelik karar listesi çıktı. İmzanız bekleniyor. Ortağınız 'İmzalamayın' diyor.",[
+ ["İmzala",[12,0,-4,3,-14],"18 madde imzalandı"],
+ ["Diren",[-18,-3,3,-6,6],"İmza yok: Ankara'da gergin bekleyiş"],
+ ["İmzala ama uygulamayı ağırdan al",[-6,0,0,-2,-4],"İmza atıldı, icraat beklemede"]]);
+ev(1997,6,"tel","Brifing mevsimi","Karargâh yargı mensuplarına, gazetecilere, iş dünyasına brifing veriyor. Sendikalar ve patronlar ortak bildiri yayımladı: hükümet gitsin.",[
+ ["Erken seçim çağrısı yap",[3,-2,3,2,-8],"Başbakan sandığı gösterdi"],
+ ["Diren",[-14,-4,2,-6,2],"Hükümet direniyor, baskı artıyor"],
+ ["Koltuğu ortağa devretme formülünü dene",[-4,0,-3,-4,-10],"Devir teslim formülü Köşk'ten döndü"]]);
+ev(1997,8,"evrak","Sekiz yıllık eğitim","Sekiz yıllık kesintisiz zorunlu eğitim yasası masada. Meydanlarda yasaya karşı yürüyüşler var.",[
+ ["İmzala",[8,-3,1,4,-4],"İlkokul artık sekiz yıl"],
+ ["Kademeli geçiş öner",[-6,0,1,-2,3],"Yasa yumuşadı, karargâh sertleşti"]]);
+ev(1997,12,"fax","Lüksemburg","Avrupa Birliği genişleme listesini açıkladı. On bir ülke var, Türkiye yok.",[
+ ["Siyasi diyaloğu askıya al",[3,-3,5,3,0],"Ankara Brüksel'e telefonu kapattı"],
+ ["Sineye çek, reforma devam et",[0,2,-4,-2,0],"Ankara yutkundu"]]);
+ev(1998,1,"tv","Parti kapatıldı","Anayasa Mahkemesi 'Hoca'nın partisini kapattı. Vekiller çoktan kurulmuş yedek partiye geçiyor.",[
+ ["Karara uy ama 'Parti kapatmak çözüm değil' de",[-4,0,3,2,2],"Başbakan: Çözüm sandıkta"],
+ ["Kararı alkışla",[5,0,-4,0,-3],"Tabela indi, seçmen yerinde"]]);
+ev(1998,6,"tv","Adana-Ceyhan depremi","Çukurova sarsıldı. Adana ve Ceyhan'da yüzün üzerinde ölü, binlerce yaralı.",[
+ ["Bölgeye git, hasar tespitini hızlandır",[0,-4,4,2,0],"Ceyhan'da yaralar sarılıyor"],
+ ["Ankara'dan koordine et",[0,-2,-3,-2,0],"Depremzede çadır bekliyor"]],H);
+ev(1998,10,"tel","Şam'a son uyarı","Kara Kuvvetleri Komutanı sınırda konuştu: sabır taştı. Komşu ülke yıllardır örgüt liderini barındırıyor. Kahire arabuluculuk öneriyor.",[
+ ["Sınıra yığınak yap, diplomasiye kısa süre tanı",[7,-3,5,3,0],"Şam misafirini yolcu etti"],
+ ["Yalnızca nota ver",[-5,0,-3,-2,0],"Nota gitti, cevap gelmedi"]]);
+ev(1998,11,"fax","Kaset","Bir banka ihalesiyle ilgili ses kayıtları basına sızdı. İhaleyi alan iş adamı, bir yeraltı figürü ve hükümet aynı cümlede geçiyor. Muhalefet gensoru veriyor.",[
+ ["İlgili bakanı görevden al, ihaleyi iptal et",[0,-2,4,4,-8],"İhale iptal, bakan gitti"],
+ ["'Kaset montaj' de",[0,0,-8,-10,-6],"Kaset her kanalda dönüyor"]]);
+ev(1999,2,"tel","Gece yarısı telefonu","İstihbarat müsteşarı hatta: örgüt lideri Kenya'da yakalandı, uçakla getiriliyor.",[
+ ["Haberi bizzat açıkla",[6,2,14,8,0],"Gece yarısı açıklama: Türkiye'de"],
+ ["Yargı süreci bitene kadar sade bir dil kullan",[3,1,6,3,0],"Ankara'dan ölçülü açıklama"]]);
+ev(1999,4,"tv","Genel seçim","Ülke yine sandıkta. Yakalama operasyonunun rüzgârı sürüyor.",[
+ ["Seçim ekonomisi: herkese zam",[0,-10,8,0,0],""],
+ ["Kasayı koru, icraatını anlat",[0,2,0,0,0],""]]).fn="sec";
+ev(1999,5,"tv","Yemin krizi","Meclis'in yemin töreninde başörtülü bir kadın milletvekili Genel Kurul'a girdi. Sıralar ayakta, salon karıştı. Bütün kanallar canlı yayında.",[
+ ["Yemin ettirilmesine karşı çık",[7,0,-5,1,-3],"Yemin edilemedi, tartışma büyüdü"],
+ ["Meclis kendi çözsün, karışma",[-5,0,1,-2,2],"Başbakan sustu, Meclis bağırdı"]]);
+ev(1999,8,"tv","17 Ağustos","Saat 03.02. Merkez üssü Gölcük, 45 saniye. Marmara yıkıldı. Binlerce ölü, on binlerce insan enkaz altında. Telefonlar çalışmıyor, ilk saatlerde devlet ortada yok.",[
+ ["Her şeyi seferber et, yabancı ekiplere kapıyı aç, müteahhitleri yargıya ver",[0,-10,6,4,0],"Enkaz başında dünya el ele"],
+ ["'Devlet her yere yetişiyor' açıklaması yap",[0,-6,-12,-12,-3],"Enkazdan gelen ses: Devlet nerede?"]],H);
+ev(1999,10,"tv","Ankara'da bombalı saldırı","Bir siyaset bilimi profesörü ve köşe yazarı, otomobiline bırakılan bombayla öldürüldü.",[
+ ["Cenazeye katıl, eski dosyaları da yeniden açtır",[-2,0,4,4,0],"Faili meçhul dosyaları yeniden masada"],
+ ["Yazılı açıklamayla yetin",[0,0,-5,-5,0],"Yine bir aydın, yine bir açıklama"]],H);
+ev(1999,11,"tv","Düzce depremi","Üç ay geçmeden bu kez Düzce. Yüzlerce ölü, kış kapıda.",[
+ ["Kış gelmeden prefabrik konut yaptır",[0,-6,5,3,0],"Düzce'ye kıştan önce konut"],
+ ["Deprem vergisi çıkar",[0,5,-5,-2,0],"Depreme vergi: Fatura vatandaşa"]],H);
+ev(1999,12,"fax","Helsinki","Helsinki zirvesi: Türkiye resmen Avrupa Birliği adayı. Brüksel'in temsilcisi sizi ikna için gece yarısı özel uçakla Ankara'ya indi.",[
+ ["Adaylığı kabul et",[-2,5,6,6,0],"Avrupa treni: Bu kez bilet kesildi"],
+ ["Şartlara itiraz et",[3,-3,-3,-4,1],"Ankara naz yaptı, Brüksel bekliyor"]]);
+ev(1999,12,"evrak","IMF programı","Üç yıllık IMF programı masada: kur çıpası, özelleştirme, sıkı bütçe. Enflasyon tek haneye inecekmiş.",[
+ ["İmzala",[0,10,-6,2,-3],"Kemerler sıkıldı: Hedef tek hane"],
+ ["'Biz bize yeteriz' de",[0,-8,2,-2,2],"IMF heyeti valizini topladı"]]);
+ev(2000,5,"tv","Köşk'te yeni dönem","Meclis, partilerin üzerinde uzlaştığı yüksek yargı başkanını cumhurbaşkanı seçti. İlk icraatı kırmızı ışıkta durmak oldu.",[
+ ["Uyum içinde çalış",[0,2,4,3,0],"Köşk ile hükümet arasında bahar havası"],
+ ["Kararnamelerini dayat",[0,-2,-3,-3,-3],"Köşk'ten veto, hükümetten sitem"]]);
+ev(2000,5,"tv","Kupa geldi","Kopenhag'da penaltılar bitti: bir Türk takımı ilk kez Avrupa kupası kazandı. Sokaklar bayram yeri.",[
+ ["Takımı Meclis'te ağırla",[0,0,7,5,0],"Kupa Ankara'da, ülke sokakta"],
+ ["Kutlamada silah atılmasın diye genelge yayımla",[0,0,3,1,0],"Kupa sevinci kazasız atlatıldı"]]);
+ev(2000,11,"tel","Kara Kasım","Orta ölçekli bir banka batıyor, gecelik faiz yüzde binleri gördü, yabancı yatırımcı çıkıyor. IMF ek kredi için şart koşuyor.",[
+ ["Bankaya el koy, IMF ile ek anlaşma yap",[0,6,-5,-2,-2],"Banka devlete geçti, piyasa nefes aldı"],
+ ["Piyasayı sözle yatıştır",[0,-14,0,-4,0],"Faiz dinlemedi"]]);
+ev(2000,12,"tv","Cezaevleri","Cezaevlerinde ölüm oruçları altmışıncı gününü geçti. Güvenlik birimleri yirmi cezaevine eşzamanlı operasyon planı sundu. Aydınlardan oluşan bir heyet arabuluculuk için süre istiyor.",[
+ ["Arabulucu heyete süre ver",[-4,0,2,3,0],"Görüşmeler sürüyor"],
+ ["Operasyonu onayla",[4,0,-5,-5,0],"Cezaevlerine operasyon: Onlarca ölü"]],H);
+
+// Repeatable daily business of the office
+const F=[
+ ["kapi","Medya patronu","Büyük bir gazetenin ve bir televizyonun sahibi kapıda. Bir enerji ihalesine 'ilgi duyuyor'. Karşılığında bir ay güzel manşet.",[
+  ["İhaleyi ver",[0,-4,-2,9,0],"Gazetede bugün: Vizyoner Başbakan"],["Kapıyı göster",[0,1,2,-8,0],"Gazetede bugün: Bu hükümet gitmeli"]]],
+ ["tel","Dolar fırladı","Hazine müsteşarı hatta: 'Efendim, dolar yine fırladı. Merkez Bankası talimat bekliyor.'",[
+  ["Faizi artır",[0,5,-4,0,-1],"Faiz arttı, esnaf kepenk indirdi"],["Para bas",[0,-6,3,0,0],"Darphane fazla mesaide"]]],
+ ["kapi","Ortak bakanlık istiyor","Koalisyon ortağınız üç bakanlık daha istiyor. 'Yoksa grubu tutamam' diyor.",[
+  ["Ver",[0,-2,-2,-1,9],"Kabine büyüdü: Masaya ek sandalye"],["Verme",[0,0,1,1,-8],"Ortak küstü, kulisler hareketli"]]],
+ ["evrak","Memur zammı","Memur maaş zammı kararnamesi imzada. Enflasyon ortada, kasa da ortada.",[
+  ["Yüzde 50 zam",[0,-6,6,1,0],"Memura bayram, bütçeye matem"],["Yüzde 15, 'kaynak yok'",[0,3,-6,-1,0],"Memur: Zam değil sadaka"]]],
+ ["tel","Elektrik kesintisi","Enerji Bakanı hatta: barajlar boş, programlı kesinti şart. Kime keselim?",[
+  ["Sanayiye kes",[0,-5,2,0,0],"Fabrikalar durdu, evler aydınlık"],["Konutlara kes",[0,2,-6,-2,0],"Maç saatinde elektrik gitti"]]],
+ ["tv","Taklidiniz yapılıyor","Özel kanaldaki eğlence programında bir komedyen sizi taklit ediyor. Reyting rekoru kırmış.",[
+  ["Gül geç, programa telefonla bağlan",[0,0,4,4,0],"Başbakan taklidine güldü"],["Kanalı üst kurula şikâyet et",[0,0,-3,-6,0],"Başbakan espriye ekran karartma istedi"]]],
+ ["evrak","Gece yarısı zammı","Benzine ve tüpe zam kararnamesi. Hazine 'Bu gece çıkmazsa yarın daha pahalı' diyor.",[
+  ["Gece yarısı zam yap",[0,5,-6,-2,0],"Millet uyurken zam geldi"],["Sübvanse et",[0,-6,4,0,0],"Zam yok, borç var"]]],
+ ["kapi","Transfer vekil","Muhalefetten bir milletvekili kapıda. Partinize geçecek ama 'ufak bir ricası' var: yeğenine kadro, ilçesine yol.",[
+  ["Rozeti tak",[0,-2,-2,-2,7],"Rozet töreni: Bir vekil daha ikna oldu"],["Reddet",[0,0,2,2,-4],"Vekil kapıdan döndü"]]],
+ ["tel","Paşa çaya çağırıyor","Karargâhtan arıyorlar: Paşa sizi 'bir çay içmeye' bekliyor. Gündem belirtilmedi.",[
+  ["Git",[7,0,-2,-1,-2],"Karargâhta 'verimli' çay"],["'Programım dolu' de",[-7,0,2,1,0],"Çay soğudu"]]],
+ ["kapi","Batan banker","Yüksek faizle para toplayan bir banker battı. Mudiler kapıda: 'Devlet ödesin!'",[
+  ["Devlet ödesin",[0,-7,6,0,0],"Mudiye müjde, Hazine'ye yük"],["'Faize koşan düşünecekti' de",[0,2,-6,-2,0],"Mudiler Başbakanlık önünde"]]],
+ ["tel","Gece açık oturumu","Özel kanaldaki açık oturum gece üçte hâlâ sürüyor. Sunucu sizi canlı yayına bağlamak istiyor.",[
+  ["Bağlan, bir saat konuş",[0,0,3,6,-1],"Başbakan sabaha karşı ekranda"],["Uyu",[0,0,0,-3,0],"Başbakan uyudu, ülke tartıştı"]]],
+ ["evrak","Özelleştirme","Zarar eden bir kamu fabrikasının satış kararı masada. Sendika kapıda, alıcı beklemede.",[
+  ["Sat",[0,7,-5,1,-2],"Fabrika satıldı, işçi sokakta"],["Satma",[0,-5,3,0,1],"Fabrika kaldı, zararı da"]]],
+ ["kapi","Taban fiyat","Fındık üreticisi taban fiyatı bekliyor. Karadeniz vekilleri odanızdan çıkmıyor.",[
+  ["Yüksek açıkla",[0,-5,5,0,3],"Fındığa rekor fiyat"],["Düşük tut",[0,3,-5,0,-3],"Üretici fındığı yola döktü"]]],
+ ["fax","IMF mektubu","Washington'dan faks: IMF heyeti 'yapısal reform takvimi' istiyor. İmza yoksa kredi dilimi de yok.",[
+  ["Söz ver",[0,5,-3,0,-1],"IMF'ye söz, vatandaşa sabır"],["'Seçimden sonra' de",[0,-4,1,0,0],"Kredi dilimi bekliyor"]]],
+ ["tv","Şifreli maç","Millî maç şifreli kanalda. Kahvehaneler isyanda.",[
+  ["Maçı devlet kanalından da yayınlat",[0,-2,6,-3,0],"Maç şifresiz, kahveler dolu"],["Karışma",[0,0,-3,2,0],"Millî maçı izleyemeyen millet"]]],
+ ["kapi","Makam şoförü","Şoförünüz çay getirdi, laf arasında söyledi: 'Efendim, pazarda soğan almış başını gitmiş. Millet söyleniyor.'",[
+  ["Pazara in, esnafla fotoğraf ver",[0,0,4,3,0],"Başbakan pazarda: Soğan kaç lira?"],["'İstatistikler öyle demiyor' de",[0,0,-4,0,0],"İstatistik tok, vatandaş aç"]]],
+ ["tel","Bakan gaf yaptı","Bir bakanınız canlı yayında gaf yaptı. Gazeteler bayram ediyor.",[
+  ["Görevden al",[0,0,3,4,-5],"Gafın bedeli: Koltuk"],["Arkasında dur",[0,0,-3,-5,3],"Başbakan: Dili sürçtü"]]],
+ ["fax","İstihbarat notu","Faksla gelen notta bir muhalefet liderinin 'hareketli' banka hesapları var. Kimin gönderdiği belli değil.",[
+  ["Basına sızdır",[0,0,-2,5,-3],"Sızan belge gündemi salladı"],["Çekmeceye koy",[0,0,1,-1,1],"Ankara'da sakin bir gün"]]]
+].map((f,i)=>({id:"f"+i,ch:f[0],t:f[1],x:f[2],o:f[3],heavy:false,auto:false}));
+const BYID={};E.concat(F).forEach(e=>BYID[e.id]=e);
+
+// ---------- state ----------
+const MONTH_MS=1200, TTL=20000, END=132;
+// Pacing: daily-event chance per month, clock rate while a card is open, clock rate when nothing is waiting
+const DAILY_CHANCE=0.06, OPEN_RATE=0.4, QUIET_RATE=4, HOLD_AT=2; // the month cannot turn while HOLD_AT cards wait, so events are not lost
+const S={mi:0,prog:0,m:[55,55,55,55,55],bread:500,gov:1,inPower:1,handled:0,missed:0,falls:0,rescues:0,done:{},items:[],
+  paused:false,speed:1,mode:"start",modal:null,mec:null,sound:true,lastF:[]};
+const $=id=>document.getElementById(id);
+const dateStr=mi=>AY[mi%12]+" "+(1990+Math.floor(mi/12));
+const clamp=v=>Math.max(0,Math.min(100,v));
+
+// ---------- sound ----------
+let AC=null;
+function beep(kind){
+  if(!S.sound||!AC)return;
+  try{
+    const pat={tel:[[880,0,.12],[880,.18,.12]],fax:[[1400,0,.06],[1900,.08,.06],[1400,.16,.06]],kapi:[[140,0,.07],[140,.14,.07]],evrak:[[520,0,.05]],tv:[[440,0,.25]]}[kind]||[];
+    pat.forEach(([f,t,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type=kind==="kapi"?"square":"sine";
+      g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+d);});
+  }catch(e){}
+}
+
+// ---------- rendering ----------
+function buildMeters(){
+  $("meters").innerHTML=MN.map((n,i)=>`<div class="meter" id="mt${i}"><span class="d" id="md${i}"></span><div class="n"><span>${n}</span><b id="mv${i}">55</b></div><div class="bar"><i id="mb${i}"></i></div></div>`).join("");
+}
+function renderMeters(){
+  S.m.forEach((v,i)=>{$("mv"+i).textContent=Math.round(v);$("mb"+i).style.width=v+"%";$("mt"+i).classList.toggle("low",v<20);});
+}
+function renderTop(){
+  $("date").textContent=dateStr(Math.min(S.mi,END-1));
+  $("gov").textContent=S.gov+". hükümet";
+  $("bread").textContent="Ekmek "+(Math.round(S.bread/50)*50).toLocaleString("tr-TR")+" TL";
+  $("bPause").textContent=S.paused?"Devam et":"Duraklat";
+}
+function renderProps(){
+  Object.keys(CH).forEach(ch=>{
+    const list=S.items.filter(it=>BYID[it.id].ch===ch), p=$("p-"+ch), first=list[0];
+    p.classList.toggle("on",list.length>0);
+    p.querySelector(".cnt").textContent=list.length||"";
+    p.querySelector(".fuse").style.width=first&&!first.auto?(first.left/TTL*100)+"%":"0";
+    const w=p.querySelector(".what"); if(w)w.textContent=first?BYID[first.id].t:"";
+    if(ch==="tv"&&first){$("tvnow").textContent=BYID[first.id].t;$("tvband").textContent="SON DAKİKA";}
+    p.setAttribute("aria-label",CH[ch]+(first?": "+BYID[first.id].t:": bekleyen iş yok"));
+  });
+}
+function addLog(text){
+  const li=document.createElement("li");li.innerHTML="<span>"+dateStr(Math.min(S.mi,END-1))+"</span>";li.appendChild(document.createTextNode(text));
+  const ol=$("log");ol.insertBefore(li,ol.firstChild);while(ol.children.length>6)ol.removeChild(ol.lastChild);
+  if(!S.items.some(it=>BYID[it.id].ch==="tv")){$("tvnow").textContent=text;$("tvband").textContent="HABER BÜLTENİ";}
+}
+let toastT=null;
+function toast(head,eff){
+  $("toastH").textContent=head;
+  $("toastC").innerHTML=eff?eff.map((v,i)=>v?`<span class="${v<0?"dn":""}">${MN[i]} ${v>0?"+":""}${v}</span>`:"").join(""):"";
+  $("toast").classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("show"),3200);
+}
+function show(id,on){$(id).classList.toggle("show",on);}
+
+// ---------- core ----------
+function apply(eff){
+  eff.forEach((v,i)=>{if(!v)return;S.m[i]=clamp(S.m[i]+v);const d=$("md"+i);d.textContent=(v>0?"+":"")+v;d.className="d "+(v>0?"up":"dn");
+    setTimeout(()=>{d.className="d";},1600);});
+  renderMeters();
+}
+function spawn(e){S.items.push({id:e.id,left:TTL,auto:e.auto||!!e.fn});beep(e.ch);renderProps();}
+function spawnMonth(){
+  const list=E.filter(e=>e.mi===S.mi&&!S.done[e.id]);
+  list.forEach(spawn);
+  const waiting=S.items.filter(it=>!it.auto).length;
+  if(list.length<2&&waiting<2&&Math.random()<DAILY_CHANCE){
+    const pool=F.filter(f=>!S.lastF.includes(f.id)&&!S.items.some(it=>it.id===f.id));
+    const f=pool[Math.floor(Math.random()*pool.length)];
+    if(f){S.lastF.push(f.id);if(S.lastF.length>9)S.lastF.shift();spawn(f);}
+  }
+}
+function growBread(){S.bread*=1+0.02+(100-S.m[1])*0.00035;}
+function nextMonth(){
+  S.mi++;
+  if(S.mi>=END){finish();return;}
+  S.inPower++;growBread();
+  S.m=S.m.map((v,i)=>clamp(v-(i===1?0.7:0.45)));
+  renderMeters();renderTop();spawnMonth();crisis();
+}
+function crisis(){
+  if(S.mode!=="play")return;
+  const i=S.m.findIndex(v=>v<=0);
+  if(i>=0)startMec(i);
+}
+function tick(dt){
+  if(S.mode==="meclis"){
+    S.mec.left-=dt;$("mecT").textContent=Math.max(0,S.mec.left/1000).toFixed(1)+" sn";
+    if(S.mec.left<=0)endMec(false);
+    return;
+  }
+  if(S.mode!=="play"||S.paused)return;
+  const open=S.modal, mult=open?(open.auto?0:OPEN_RATE):S.items.length?1:QUIET_RATE, g=dt*S.speed*mult;
+  if(g>0){
+    S.prog=Math.min(S.prog+g/MONTH_MS,S.items.length>=(S.mi>=END-1?1:HOLD_AT)?0.999:Infinity);
+    for(const it of S.items.slice()){
+      if(it.auto||it===open)continue;
+      it.left-=g;
+      if(it.left<=0)miss(it);
+    }
+    while(S.prog>=1&&S.mode==="play"){S.prog-=1;nextMonth();}
+  }
+  if(S.mode==="play"&&!S.modal){const a=S.items.find(it=>it.auto);if(a)openItem(a);}
+  $("mbar").style.width=(S.prog*100)+"%";
+  renderProps();
+}
+function miss(it){
+  const e=BYID[it.id];S.items.splice(S.items.indexOf(it),1);S.missed++;S.done[e.id]=1;
+  const eff=[-2,-2,-6,-6,-4];apply(eff);
+  const h="Makam sessiz kaldı: "+e.t;addLog(h);toast(h,eff);renderProps();crisis();
+}
+function openItem(it){
+  const e=BYID[it.id];S.modal=it;
+  $("evSrc").textContent=CH[e.ch];$("evDate").textContent=dateStr(S.mi);$("evT").textContent=e.t;$("evX").textContent=e.x;
+  $("ovEv").classList.toggle("heavy",e.heavy);
+  $("evLater").style.display=it.auto?"none":"";
+  const box=$("evO");box.innerHTML="";
+  e.o.forEach((o,i)=>{const b=document.createElement("button");b.type="button";b.textContent=o[0];b.addEventListener("click",()=>choose(i));box.appendChild(b);});
+  show("ovEv",true);if(box.firstChild)box.firstChild.focus();
+}
+function closeModal(){S.modal=null;show("ovEv",false);}
+function choose(i){
+  const it=S.modal;if(!it)return;const e=BYID[it.id],o=e.o[i];
+  S.items.splice(S.items.indexOf(it),1);S.handled++;S.done[e.id]=1;closeModal();
+  apply(o[1]);
+  if(e.fn==="sec"){election(o[1]);return;}
+  addLog(o[2]);toast(o[2],o[1]);renderProps();crisis();
+}
+function election(eff){
+  const score=S.m[2]*0.7+S.m[4]*0.15+S.m[1]*0.15+(Math.random()*16-8);
+  if(score>=45){
+    S.m[4]=Math.max(S.m[4],55);S.m[2]=clamp(S.m[2]+5);renderMeters();
+    const h="Sandıktan yine siz çıktınız";addLog(h);toast(h,eff);renderProps();crisis();
+  }else fall(-1);
+}
+
+// ---------- confidence vote ----------
+function startMec(idx){
+  if(S.modal)closeModal();
+  S.mode="meclis";
+  const total=S.mi<72?90:110, thr=Math.floor(total/2)+1, need=Math.min(5+2*S.rescues,13), und=need+5, yes=thr-need;
+  S.mec={idx,left:12000,need,got:0,thr,seats:total===90?450:550};
+  const radii=[70,95,120,145,170], per=radii.map(r=>Math.PI*r), sum=per.reduce((a,b)=>a+b,0);
+  let counts=per.map(p=>Math.round(p/sum*total));counts[4]+=total-counts.reduce((a,b)=>a+b,0);
+  const dots=[];
+  counts.forEach((c,ri)=>{for(let k=0;k<c;k++){const a=Math.PI*(k+0.5)/c;dots.push({a,x:200-radii[ri]*Math.cos(a),y:190-radii[ri]*Math.sin(a)});}});
+  dots.sort((p,q)=>p.a-q.a);
+  const svg=$("mecSvg");svg.innerHTML="";
+  dots.forEach((d,i)=>{
+    const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    c.setAttribute("cx",d.x.toFixed(1));c.setAttribute("cy",d.y.toFixed(1));c.setAttribute("r","7");
+    const cls=i<yes?"y":i<yes+und?"u":"n";c.setAttribute("class",cls);
+    if(cls==="u"){c.setAttribute("tabindex","0");c.addEventListener("click",()=>persuade(c));c.addEventListener("keydown",k=>{if(k.key==="Enter"||k.key===" ")persuade(c);});}
+    svg.appendChild(c);
+  });
+  $("mecH").textContent=MN[idx]+" çöktü: Güvenoyu";
+  $("mecX").textContent="Muhalefet gensoru verdi. "+S.mec.seats+" sandalyeli Meclis'te çoğunluk için "+need+" kararsız vekili daha ikna etmeniz gerek. Sarı yanan sıralara tıklayın. Her ikna bir şeye mal olur.";
+  $("mecS").textContent="İkna edilen: 0 / "+need;
+  show("ovMec",true);
+}
+const BEDEL=["bir komutana söz verdiniz","ilçesine yol sözü verdiniz","seçim bölgesinde halk bunu duydu","bir köşe yazarı bunu yazacak","ortağın kontenjanından bakanlık gitti"];
+function persuade(c){
+  if(S.mode!=="meclis"||c.getAttribute("class")!=="u")return;
+  c.setAttribute("class","y");S.mec.got++;
+  let j;do{j=Math.floor(Math.random()*5);}while(j===S.mec.idx);
+  S.m[j]=clamp(S.m[j]-2);renderMeters();
+  $("mecS").textContent="İkna edilen: "+S.mec.got+" / "+S.mec.need+". Bedeli: "+BEDEL[j]+".";
+  if(S.mec.got>=S.mec.need)endMec(true);
+}
+function endMec(ok){
+  const idx=S.mec.idx;show("ovMec",false);S.mec=null;
+  if(ok){
+    S.rescues++;S.m=S.m.map((v,i)=>i===idx?30:Math.max(v,8));S.mode="play";renderMeters();
+    const h="Güvenoyu çıktı: Hükümet kıl payı ayakta";addLog(h);toast(h,null);
+  }else fall(idx);
+}
+
+// ---------- fall and opposition ----------
+const FALLH=["Muhtıra geldi, hükümet istifa etti","Kasa boş: Hükümet çekildi","Meydanlar doldu, hükümet düştü","Manşetler devirdi","Ortak çekildi, koalisyon bitti"];
+function fall(idx){
+  S.mode="fall";S.falls++;const waiting=S.items.filter(it=>it.id[0]==="s"&&!S.done[it.id]);S.items=[];S.modal=null;show("ovEv",false);
+  $("fallD").textContent=dateStr(Math.min(S.mi,END-1));
+  $("fallH").textContent=idx<0?"Sandık konuştu: İktidar değişti":FALLH[idx];
+  const list=[];
+  // Unopened scripted cards are not lost: they join the opposition list
+  waiting.forEach(it=>{const e=BYID[it.id];S.done[e.id]=1;list.push(dateStr(e.mi)+": "+e.t);});
+  for(let k=0;k<8;k++){S.mi++;if(S.mi>=END)break;growBread();
+    E.filter(e=>e.mi===S.mi&&!S.done[e.id]).forEach(e=>{S.done[e.id]=1;list.push(dateStr(S.mi)+": "+e.t);});}
+  $("fallX").textContent="Sekiz ay muhalefet sıralarında oturdunuz. Kürsüden bağırdınız, kulislerde pazarlık yaptınız."+(list.length?" Siz yokken olanlar:":" Bu arada kayda değer bir şey olmadı.");
+  $("fallL").innerHTML="";list.forEach(t=>{const li=document.createElement("li");li.textContent=t;$("fallL").appendChild(li);});
+  $("bBack").textContent=S.mi>=END?"Karneyi gör":"Yeniden hükümeti kur";
+  renderProps();renderTop();show("ovFall",true);
+}
+function comeBack(){
+  show("ovFall",false);
+  if(S.mi>=END){finish();return;}
+  S.gov++;S.m=[50,Math.max(35,Math.min(55,S.m[1])),52,50,58];S.prog=0;S.mode="play";S.inPower++;
+  renderMeters();renderTop();addLog(S.gov+". hükümet güvenoyu aldı.");spawnMonth();
+}
+function finish(){
+  S.mode="end";S.items=[];S.modal=null;show("ovEv",false);
+  const p=Math.min(S.inPower,END);
+  const sc=p-S.falls*6-S.missed;const rank=sc>=115?"Devlet adamı":sc>=95?"Kurt politikacı":sc>=70?"Koalisyon cambazı":"Geçici başbakan";
+  $("endH").textContent="Unvanınız: "+rank;
+  $("endX").textContent="2000 bitti. On bir yılın "+p+" ayında koltukta siz oturdunuz. Bu arada ekmek 500 liradan "+(Math.round(S.bread/50)*50).toLocaleString("tr-TR")+" liraya çıktı.";
+  $("endS").innerHTML=[["Koltukta geçen ay",p+" / "+END],["Kurulan hükümet",S.gov],["Karar verilen iş",S.handled],["Bakılmayan iş",S.missed],["Kazanılan güvenoyu",S.rescues],["Düşen hükümet",S.falls]]
+    .map(r=>`<div>${r[0]}<b>${r[1]}</b></div>`).join("");
+  renderTop();show("ovEnd",true);
+}
+function reset(){
+  Object.assign(S,{mi:0,prog:0,m:[55,55,55,55,55],bread:500,gov:1,inPower:1,handled:0,missed:0,falls:0,rescues:0,done:{},items:[],paused:false,modal:null,mec:null,lastF:[],mode:"play"});
+  ["ovStart","ovEv","ovMec","ovFall","ovEnd"].forEach(id=>show(id,false));
+  $("log").innerHTML="";renderMeters();renderTop();addLog("Yeni hükümet göreve başladı. Makam odasında ilk gün.");spawnMonth();
+}
+
+// ---------- wiring ----------
+buildMeters();renderMeters();renderTop();renderProps();
+Object.keys(CH).forEach(ch=>$("p-"+ch).addEventListener("click",()=>{
+  if(S.mode!=="play"||S.modal)return;const it=S.items.find(x=>BYID[x.id].ch===ch);if(it)openItem(it);}));
+$("evLater").addEventListener("click",()=>{if(S.modal&&!S.modal.auto)closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.modal&&!S.modal.auto)closeModal();});
+$("bStart").addEventListener("click",()=>{try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}reset();});
+$("bPause").addEventListener("click",()=>{S.paused=!S.paused;renderTop();});
+$("bSpeed").addEventListener("click",()=>{S.speed=S.speed===1?2:1;$("bSpeed").setAttribute("aria-pressed",S.speed===2);});
+$("bSound").addEventListener("click",()=>{S.sound=!S.sound;$("bSound").setAttribute("aria-pressed",S.sound);});
+$("bBack").addEventListener("click",comeBack);
+$("bAgain").addEventListener("click",reset);
+$("bCopy").addEventListener("click",()=>{
+  const t="Koltuk '90: "+$("endH").textContent+". "+Math.min(S.inPower,END)+" ay koltukta kaldım, "+S.gov+" hükümet kurdum.";
+  try{navigator.clipboard.writeText(t).then(()=>{$("bCopy").textContent="Kopyalandı";},()=>{$("bCopy").textContent=t;});}catch(e){$("bCopy").textContent=t;}
+});
+let last=Date.now();
+setInterval(()=>{const n=Date.now(),dt=Math.min(250,n-last);last=n;tick(dt);},100);
+
+// Keep progress across a republish
+const snap=()=>({mi:S.mi,m:S.m,bread:S.bread,gov:S.gov,inPower:S.inPower,handled:S.handled,missed:S.missed,falls:S.falls,rescues:S.rescues,done:S.done,started:S.mode==="play"});
+function boot(d){
+  if(d&&d.started&&d.mi<END){reset();Object.assign(S,{mi:d.mi,m:d.m,bread:d.bread,gov:d.gov,inPower:d.inPower,handled:d.handled,missed:d.missed,falls:d.falls,rescues:d.rescues,done:d.done||{},items:[],paused:true});
+    renderMeters();renderTop();renderProps();}
+}
+try{const hot=window.claude&&window.claude.hot;if(hot){hot.snapshot(snap);if(hot.ready)hot.ready(boot);else boot(hot.data||{});}}catch(e){}
+window.__g={S,tick,choose,persuade,comeBack,E,F};
+</script>
+</body>
+</html>
