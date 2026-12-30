@@ -97,4 +97,8 @@ Fotoğraflar Wikimedia Commons'tan alındı, yalnızca küçültüldü:
 
 Yazı tipleri: Jersey 15, VT323 ve IBM Plex Mono (SIL Open Font License).
 
+## Lisans
+
+Kod, oyun metinleri ve çizimler [MIT lisansıyla](LICENSE) paylaşılır: telif satırını ve lisans metnini koruyarak kullanabilir, değiştirebilir ve satabilirsin. Yukarıdaki fotoğraflar ve yazı tipleri kendi lisanslarına tabidir.
+
 <sub>Ekmek fiyatı ve göstergeler oyun değeridir, resmî veri değildir.</sub>
