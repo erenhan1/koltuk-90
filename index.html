@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#140d0f">
 <title>Koltuk '90</title>
+<link rel="manifest" href="./uygulama.webmanifest">
+<link rel="icon" type="image/png" href="./simge-192.png">
+<link rel="apple-touch-icon" href="./simge-apple.png">
+<meta name="apple-mobile-web-app-title" content="Koltuk '90">
 <meta name="claude:search" content="Koltuk '90, 1990-2000 Türkiye'sinde geçen bir başbakanlık simülasyonu oyunu. Oyuncu makam odasında çalan telefona, faksa, kapıya, evraka ve televizyondaki haberlere gerçek zamanlı yanıt verir; ordu, ekonomi, halk, medya ve koalisyon ortağı göstergelerini dengede tutar.">
 </head>
 <body>
@@ -19,23 +23,27 @@
 <p id="note">Olaylar gerçek, kişiler ve partiler kurgusal. Ekmek fiyatı ve göstergeler oyun değeridir, resmi veri değildir.</p>
 
 <div class="ov show" id="ovStart"><div class="sheet" role="dialog" aria-modal="true">
-  <div class="src"><span>Başbakanlık</span><span>Ocak 1990</span></div>
-  <h2>Koltuğa hoş geldiniz, Sayın Başbakan</h2>
-  <p>Önünüzde on bir yıl var: 1990'dan 2000'in sonuna. Telefon çalacak, faks kâğıt kusacak, kapı çalınacak, evrak birikecek, televizyon kötü haber verecek. Parlayan eşyaya tıklayın ve kararınızı verin. Bakmadığınız iş kendi kendine patlar.</p>
+  <div class="src"><span>Başbakanlık</span><span id="stD">Ocak 1990</span></div>
+  <h2 id="stH">Koltuğa hoş geldiniz, Sayın Başbakan</h2>
+  <p id="stX">Önünüzde on bir yıl var: 1990'dan 2000'in sonuna. Telefon çalacak, faks kâğıt kusacak, kapı çalınacak, evrak birikecek, televizyon kötü haber verecek. Parlayan eşyaya tıklayın ve kararınızı verin. Bakmadığınız iş kendi kendine patlar.</p>
   <ul>
     <li>Beş gösterge var: Ordu, Ekonomi, Halk, Medya, Ortak. Biri sıfırlanırsa Meclis'te güvenoyu ararsınız.</li>
     <li>Güvenoyu çıkmazsa hükümet düşer, sekiz ay muhalefette beklersiniz.</li>
+    <li>Her kararın bir bedeli var. Yalnızca birini memnun eden başbakan iyi anılmaz: göstergeleri kırmızıya düşürmeyin.</li>
     <li>Ağır olaylarda oyun durur. Orada espri yok, yalnızca tavrınız var.</li>
   </ul>
   <p>Olaylar gerçek. Kişiler ve partiler kurgusal.</p>
+  <button class="go" id="bResume" type="button" hidden>Devam et</button>
   <button class="go" id="bStart" type="button">Göreve başla</button>
+  <button class="later" id="bInstall" type="button" hidden>Telefona kur</button>
+  <p id="inNote" role="status" hidden></p>
 </div></div>
 
 <div class="ov" id="ovEv"><div class="sheet card" id="card" role="dialog" aria-modal="true" aria-labelledby="evT">
   <div id="art"></div>
   <div class="body">
     <div class="src"><span id="evSrc"></span><span id="evDate"></span></div>
-    <h2 id="evT"></h2><p id="evX"></p>
+    <h2 id="evT"></h2><ul id="evB" aria-label="Geçmiş kararınız" hidden></ul><p id="evX"></p>
     <div class="opts" id="evO"></div>
     <button class="later" id="evLater" type="button">Sonra bakarım</button>
   </div>
@@ -60,9 +68,11 @@
   <div class="opts"><button id="bCopy" type="button">Sonucu kopyala</button><button id="bAgain" type="button">Baştan oyna</button></div>
 </div></div>
 
+<div class="ov" id="gazete" role="dialog" aria-modal="true" aria-label="Ertesi günün gazetesi"><div id="gzPage"></div><button class="go" id="bGz" type="button">Devam et</button></div>
+
 <button id="paper" type="button" aria-label="Gazeteyi kapat">
   <span class="mast">MANŞET</span><span class="src"><span>Ertesi günün manşeti</span><span id="pDate"></span></span>
-  <strong id="pHead"></strong><span class="cols"><canvas id="pPic" width="96" height="56"></canvas><i></i><i></i></span><span class="chips" id="pChips"></span>
+  <strong id="pHead"></strong><span class="cols"><canvas id="pPic" class="painted" width="384" height="224"></canvas><i></i><i></i></span><span class="chips" id="pChips"></span><span id="pMem" hidden>Ankara bunu unutmaz.</span>
 </button>
 <script type="module" src="/src/main.ts"></script>
 </body>

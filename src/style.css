@@ -59,21 +59,28 @@ ol{list-style:none;margin:0;padding:0}
 .opts button,.go{min-height:46px;padding:9px 13px;text-align:left;background:var(--wood1);color:var(--paper);border:0;box-shadow:inset 0 -4px 0 var(--ink),inset 0 2px 0 var(--wood3);font-size:14px}
 .go{font:400 23px/1 var(--px);background:var(--red);box-shadow:inset 0 -4px 0 var(--red0),inset 0 2px 0 #e0563f}
 .opts button:hover{background:var(--wood2)}.opts button:active,.go:active{transform:translateY(2px)}
+.again .sheet ul{display:none}.go[hidden]{display:none}.again #bStart{display:block;margin-top:10px;background:var(--wood1);box-shadow:inset 0 -4px 0 var(--ink),inset 0 2px 0 var(--wood3)}
+#bInstall{display:block}#bInstall[hidden]{display:none}#inNote{margin:12px 0 0;scroll-margin:16px;font-size:13px}
 .later{margin-top:6px;min-height:40px;background:none;border:0;padding:4px 0;color:#5f544b;text-decoration:underline;font-size:13px}
 
 /* each object hands over its own kind of paper */
 .card{padding:0}.card .body{padding:14px 18px 12px}
+/* what the player did years ago, pinned above the text */
+#evB{list-style:none;margin:0 0 12px;padding:8px 12px;background:#ecd9a0;color:var(--ink);border-left:6px solid var(--red);font-size:14px;line-height:1.4}#evB[hidden]{display:none}
+#evB b{display:block;font:400 18px/1.15 var(--px);color:var(--red0)}#evB li+li{margin-top:6px}
+#pMem{display:block;margin-top:10px;font:400 20px/1 var(--px);color:var(--red0)}#pMem[hidden]{display:none}
 #art{display:none}.card.pic #art{display:block}#art canvas{width:100%;height:auto;border-bottom:4px solid var(--ink)}
 .card.tv{box-shadow:0 0 0 4px var(--ink),0 0 0 12px #40363a,0 0 0 16px var(--ink)}
 .card.tv:not(.heavy) .body{background:#22323f;color:#dcebdd}.card.tv:not(.heavy) .src,.card.tv:not(.heavy) .later{color:#a3bdb8}
 .card.tv:not(.heavy) h2{background:var(--red);color:var(--paper);margin-inline:-18px;padding:6px 18px 8px}
-.card.fax .body{padding-inline:34px;background:radial-gradient(circle,var(--ink) 0 3.5px,transparent 4px) 7px 0/16px 18px repeat-y,radial-gradient(circle,var(--ink) 0 3.5px,transparent 4px) calc(100% - 7px) 0/16px 18px repeat-y,repeating-linear-gradient(#fbf6e0 0 24px,#dfe6cf 24px 48px)}
+.card.fax:not(.heavy) .body{padding-inline:34px;background:radial-gradient(circle,var(--ink) 0 3.5px,transparent 4px) 7px 0/16px 18px repeat-y,radial-gradient(circle,var(--ink) 0 3.5px,transparent 4px) calc(100% - 7px) 0/16px 18px repeat-y,repeating-linear-gradient(#fbf6e0 0 24px,#dfe6cf 24px 48px)}
 .ov.show>.card.fax{animation:feed .5s steps(9)}@keyframes feed{from{clip-path:inset(-14px -14px 100% -14px)}to{clip-path:inset(-14px)}}
 .card.evrak .body{border:4px double #7e1a1f;margin:7px;position:relative}
 .card.evrak .body::after{content:"ACELE";position:absolute;right:16px;bottom:10px;transform:rotate(-9deg);border:3px solid var(--red);color:var(--red);font:400 18px/1 var(--px);padding:4px 8px;opacity:.75;pointer-events:none}
 .card.heavy{background:#100b0d;color:#c4b590;box-shadow:0 0 0 4px #000,0 0 0 6px #40363a}
 .card.heavy #art canvas{filter:grayscale(.85) brightness(.75)}.card.heavy .src{color:var(--dim)}
 .card.heavy .opts button{background:#2a2226;color:var(--paper);box-shadow:inset 0 0 0 2px #5d5253}.card.heavy .opts button:hover{background:#40363a}
+.card.heavy #evB{background:#1d1619;color:#c4b590;border-color:#5d5253}.card.heavy #evB b{color:#c4b590}
 .ov.heavy.show>.sheet{animation:fade .5s}@keyframes fade{from{opacity:0}}
 
 .hall{max-width:700px}.hall h2{margin:4px 0}.hall p{margin-bottom:8px}.hall #mecS{margin:8px 0 0;min-height:2.9em}
@@ -117,3 +124,22 @@ ol{list-style:none;margin:0;padding:0}
   .hall{display:grid;grid-template-columns:34% 1fr;column-gap:14px;max-width:780px;padding:12px;align-content:start}
   .hall>*{grid-column:1}.hall .src{flex-direction:column;gap:2px}#hall{grid-column:2;grid-row:1/6}#mecBar{grid-column:2;grid-row:6}
 }
+/* remembered cards carry more text: on small screens the picture makes room so every option is in view */
+@media (max-width:560px),(max-height:520px){.card.past.pic{display:block}.card.past.pic #art{display:none}#evB{padding:6px 10px;margin-bottom:8px;font-size:13px;line-height:1.3}#evB li+li{margin-top:3px}.card.past p{font-size:13px;line-height:1.4;margin-bottom:8px}.card.past .opts{gap:6px}}
+@media (max-height:520px){.card.past .opts{flex-direction:row}.card.past .opts button{flex:1;font-size:13px;padding:7px 10px}#evB{display:flex;gap:4px 18px;flex-wrap:wrap}#evB li+li{margin-top:0}.card.past .later{margin-top:2px}.card.past.evrak .body::after{display:none}}
+/* report card: the seventh figure closes the grid, and both buttons stay in view on phones */
+.stat div:last-child:nth-child(odd){grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+@media (max-width:560px){#ovEnd .stat div{padding:4px 8px;line-height:1.3}#ovEnd .stat{font-size:12px;gap:5px}#ovEnd .stat b{font-size:24px}}
+@media (max-height:520px){#ovEnd .sheet{padding:10px 14px}#ovEnd p{margin-bottom:8px}#ovEnd .stat{grid-template-columns:repeat(4,1fr);font-size:12px;margin-bottom:8px}#ovEnd .stat div{padding:4px 8px}#ovEnd .stat b{font-size:22px}#ovEnd .stat div:last-child:nth-child(odd){grid-column:span 2}#ovEnd .opts{flex-direction:row}#ovEnd .opts button{flex:1}}
+/* painted pictures are smooth */
+canvas.painted{image-rendering:auto}
+.opts button.wp{display:flex;align-items:center;gap:12px;padding:5px 12px 8px 5px}.opts .wp img{flex:none;width:92px;aspect-ratio:4/3;object-fit:cover;border:2px solid var(--ink)}
+.card.heavy .wp img{filter:grayscale(1) brightness(.9)}
+@media (max-height:520px){.opts .wp img{width:54px}.card.pic #art{display:flex;align-items:center}#art canvas{border-block:4px solid var(--ink)}}
+@media (max-width:560px) and (max-height:620px){.opts .wp img{width:68px}}
+/* three options on a small screen: smaller pictures keep the last one in view */
+@media (max-height:620px){.opts .wp:first-child:nth-last-child(3) img,.opts .wp:first-child:nth-last-child(3)~.wp img{width:44px}.opts .wp:first-child:nth-last-child(3),.opts .wp:first-child:nth-last-child(3)~.wp{padding-block:2px 5px;min-height:40px}}
+/* a remembered card carries the most text: its options shrink so that the last one stays in view */
+.card.past .wp img{width:68px}
+@media (max-width:560px){.card.past .opts button.wp{font-size:13.5px;line-height:1.25;gap:9px;padding:3px 8px 5px 4px;min-height:44px}.card.past .opts .wp img{width:56px}}
+@media (max-width:560px) and (max-height:620px){.card.past .opts{gap:4px}.card.past .opts button.wp{font-size:13px;line-height:1.2}.card.past .opts .wp img{width:44px}.card.past p{font-size:12.5px;line-height:1.3;margin-bottom:6px}.card.past #evB{padding:4px 8px;margin-bottom:6px;font-size:12px;line-height:1.2}}

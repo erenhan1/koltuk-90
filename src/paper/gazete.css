@@ -1,0 +1,32 @@
+/* A front page of the period: loud red, crammed columns, coupons, dots you can see */
+/* phones carry no Impact: each falls to its own condensed heavy face, and the banner is measured to fit whichever it gets */
+.gz{--ff:Impact,"HelveticaNeue-CondensedBlack","Avenir Next Condensed","Arial Narrow","sans-serif-condensed",sans-serif;font-synthesis:style;--f:1;--k:#1d1815;--r:#c4161c;--p:#eadfc0;--u:calc(var(--gw,560px)/100);width:var(--gw,560px);position:relative;color:var(--k);background:
+ linear-gradient(90deg,#0000 49.6%,#6b532a2e 49.9%,#fff6 50.3%,#0000 51%),linear-gradient(#0000 49.7%,#6b532a38 50%,#fff5 50.3%,#0000 51%),
+ radial-gradient(120% 90% at 50% 45%,#0000 55%,#8a642c55),radial-gradient(18% 9% at 84% 88%,#9a6f2f33,#0000),var(--p);
+ font-family:"Times New Roman",Tinos,serif;padding:calc(2.6*var(--u)) calc(3*var(--u)) calc(2.4*var(--u));line-height:1.18;
+ clip-path:polygon(0 .4%,7% 0,21% .5%,38% .1%,55% .6%,73% 0,90% .5%,100% .1%,99.6% 22%,100% 41%,99.5% 60%,100% 83%,99.7% 99.6%,84% 100%,66% 99.5%,47% 100%,29% 99.6%,11% 100%,.2% 99.5%,.5% 74%,0 52%,.4% 27%)}
+.gz *{box-sizing:border-box;margin:0}.gz .sans,.gz h2,.gz h3,.gz h4{font-family:var(--ff);font-weight:900}
+.gz .top{display:grid;grid-template-columns:minmax(0,21fr) minmax(0,56fr) minmax(0,21fr);gap:calc(1.4*var(--u));align-items:stretch}
+.gz .ear{border:calc(.35*var(--u)) solid var(--k);padding:calc(.9*var(--u));font-size:calc(2.05*var(--u));text-align:center;display:flex;flex-direction:column;justify-content:center}.gz .ear b{display:block;font:900 calc(3*var(--u)*var(--f))/1.05 var(--ff);color:var(--r)}
+.gz .ear.kup{border-style:dashed;transform:rotate(1.5deg);background:#fff3}
+.gz .logo{background:var(--r);color:#fff8e4;text-align:center;font:italic 900 calc(13*var(--u)*var(--f))/calc(13*var(--u)) var(--ff);letter-spacing:.02em;padding:calc(.6*var(--u)) 0 calc(1*var(--u));text-shadow:calc(.45*var(--u)) calc(.45*var(--u)) 0 var(--k);box-shadow:calc(.25*var(--u)) calc(-.2*var(--u)) 0 #e6a93f66}
+.gz .line{display:flex;justify-content:space-between;border-block:calc(.2*var(--u)) solid var(--k);margin:calc(1.1*var(--u)) 0;padding:calc(.45*var(--u)) 0;font-size:calc(2.15*var(--u))}
+.gz .kick{display:inline-block;background:var(--k);color:var(--p);font-size:calc(3.7*var(--u)*var(--f));line-height:1;padding:calc(.7*var(--u)) calc(1.5*var(--u))}
+.gz h2{font-size:calc(var(--h)*var(--u));line-height:1.12;white-space:nowrap;transform:scaleY(var(--sy));transform-origin:0 0;color:var(--r);margin:calc(.8*var(--u)) 0 calc((var(--h)*1.12*(var(--sy) - 1) + .6)*var(--u));text-shadow:calc(.16*var(--u)) 0 0 #1d181555;letter-spacing:-.005em}
+.gz h3{font-size:calc(5*var(--u)*var(--f));line-height:1.02;margin-bottom:calc(1.2*var(--u))}
+.gz .mid{display:grid;grid-template-columns:67fr 31fr;gap:calc(2*var(--u))}
+.gz canvas{display:block;width:100%;border:calc(.2*var(--u)) solid var(--k);mix-blend-mode:multiply}.gz .cap{font:italic calc(2.25*var(--u))/1.2 "Times New Roman",serif;padding-top:calc(.6*var(--u))}
+.gz .side{border-left:calc(.2*var(--u)) solid var(--k);padding-left:calc(1.8*var(--u))}.gz h4{font-size:calc(3.9*var(--u));line-height:1.02;margin-bottom:calc(.7*var(--u))}.gz .side p{font-size:calc(2.4*var(--u));}.gz .side h4+p+h4{border-top:calc(.2*var(--u)) solid var(--k);margin-top:calc(1.2*var(--u));padding-top:calc(1.1*var(--u))}
+.gz .txt{columns:3;column-gap:calc(2.2*var(--u));column-rule:1px solid #1d181577;font-size:calc(2.45*var(--u));;margin-top:calc(1.3*var(--u))}.gz .txt p:first-child::first-letter{font:900 calc(7.4*var(--u))/.8 var(--ff);float:left;padding:calc(.4*var(--u)) calc(.8*var(--u)) 0 0;color:var(--r)}
+.gz .pulse{display:grid;grid-template-columns:auto repeat(var(--n),1fr);gap:calc(1*var(--u));align-items:center;border-block:calc(.5*var(--u)) double var(--k);margin-top:calc(1.4*var(--u));padding:calc(.9*var(--u)) 0;font-size:calc(2.7*var(--u)*var(--f))}.gz .txt p{break-inside:avoid}.gz .txt p+p{break-before:column}
+.gz .pulse b{font-weight:900;font-size:calc(3*var(--u)*var(--f));padding-right:calc(1*var(--u))}.gz .pulse span{text-align:center;color:#fff8e4;background:#22543f;padding:calc(.5*var(--u)) 0;white-space:nowrap}.gz .pulse .dn{background:var(--r)}
+.gz .ads{display:grid;grid-template-columns:1fr 1fr 1fr;gap:calc(1.2*var(--u));margin-top:calc(1.2*var(--u));font-size:calc(2.1*var(--u));text-align:center}.gz .ads div{border:1px solid var(--k);padding:calc(.7*var(--u))}.gz .ads b{display:block;font:900 calc(2.7*var(--u)*var(--f))/1.1 var(--ff)}
+@media (max-width:560px){.gz .ear{font-size:calc(2.5*var(--u))}.gz .line{font-size:calc(2.7*var(--u))}.gz .side p,.gz .txt{font-size:calc(3.15*var(--u))}.gz .txt{columns:2}.gz .cap{font-size:calc(2.9*var(--u))}.gz .side h4~*:nth-child(n+3){display:none}.gz .ads{font-size:calc(2.6*var(--u))}.gz .txt p{break-inside:auto}.gz .txt p+p{break-before:auto}.gz .pulse{font-size:calc(2.9*var(--u)*var(--f));gap:calc(.7*var(--u))}}
+.gz.probe{position:absolute;visibility:hidden;clip-path:none;width:auto;left:0;top:0;padding:0}.gz.probe h2{position:absolute;font-size:100px;transform:none;margin:0}
+.gz .note{text-align:center;color:var(--r);font-size:calc(3.4*var(--u));margin-top:calc(1.2*var(--u))}
+@media (max-width:560px){.gz .ear{font-size:calc(2.75*var(--u));padding:calc(.4*var(--u))}.gz .ads{font-size:calc(2.8*var(--u))}}
+/* in the game: the page lies over the room until it is put down */
+#gazete{z-index:30;flex-direction:column;justify-content:flex-start;gap:0;overflow:auto;padding:14px 12px 0;background:rgba(20,13,15,.72)}
+#gazete>div{margin:auto 0;transform:rotate(-1deg);filter:drop-shadow(8px 10px 0 #0007);cursor:pointer}#gazete.show>div{animation:gzin .5s cubic-bezier(.2,.8,.3,1)}
+#gazete>.go{position:sticky;bottom:0;flex:none;margin-top:12px;min-width:min(260px,100%);text-align:center;z-index:1;box-shadow:inset 0 -4px 0 var(--red0),inset 0 2px 0 #e0563f,0 0 0 4px var(--ink)}
+@keyframes gzin{from{transform:rotate(-200deg) scale(.1);opacity:0}}@media (prefers-reduced-motion:reduce){#gazete.show>div{animation:none}}

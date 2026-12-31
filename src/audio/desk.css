@@ -1,0 +1,12 @@
+:root{--ink:#140d0f;--wood0:#26161a;--wood1:#3a2118;--wood2:#5c3622;--wood3:#7f4f2e;--paper:#e8dcb8;--paper2:#c4b590;--mute:#a4967a;--red1:#7e1a1f;--red:#b92b28;--green:#2f6a54;--brass:#e3b548;--px:"Jersey 15","Courier New",monospace;--mono:"IBM Plex Mono","Courier New",monospace;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font:500 15px/1.5 var(--mono);font-synthesis:none}
+main{max-width:920px;margin:0 auto;padding:28px 16px 120px}h1,h2,p{margin:0}h1,h2{font-family:var(--px);font-weight:400;line-height:1}h1{font-size:44px;color:var(--brass)}h2{font-size:27px}
+.lead{margin-top:10px;max-width:62ch}button,a.b{font:inherit;color:var(--paper);cursor:pointer;touch-action:manipulation;min-height:44px;border:0;background:var(--wood1);border-bottom:3px solid var(--wood3);padding:8px 16px;text-decoration:none;display:inline-flex;align-items:center}
+button:hover,a.b:hover{background:var(--wood2)}:is(button,a,input):focus-visible{outline:3px solid #a3bdb8;outline-offset:2px}
+.all{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}button.main{background:var(--red1)}button.main:hover{background:var(--red)}button.on{background:var(--brass);color:var(--ink);border-color:#fff3}
+section{border-top:2px solid var(--wood2);padding:18px 0;display:grid;grid-template-columns:220px 1fr;gap:12px 24px}.yer,.not{color:var(--mute);font-size:13px}
+.vol{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--mute)}input[type=range]{width:110px;height:32px;accent-color:var(--brass)}
+.v{display:grid;gap:6px}.row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--wood0);padding:6px 12px 6px 6px}.row.sel{background:#1e4a3d}.row b{font:400 21px/1.1 var(--px);display:block}.row.sel .not{color:var(--paper2)}
+.play{width:96px;justify-content:center}.pick{min-width:92px;justify-content:center}.row.sel .pick{background:var(--green);border-color:#92c08f}
+#bar{position:fixed;inset:auto 0 0;background:var(--wood0);border-top:3px solid var(--wood3);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center}#bar span{font:400 21px/1 var(--px)}
+@media (max-width:640px){section{grid-template-columns:1fr}.row{grid-template-columns:auto 1fr;}.pick{grid-column:1/-1}main{padding-bottom:170px}}

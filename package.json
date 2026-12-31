@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "node test/parity.mjs && node test/pace.mjs"
+    "test": "node test/parity.mjs && node test/chains.mjs && node test/save.mjs && node test/balance.mjs && node test/paper.mjs && node test/extras.mjs && node test/pace.mjs && node test/sound.mjs && node test/art.mjs"
   },
   "devDependencies": {
     "@fontsource/ibm-plex-mono": "^6.0.2",

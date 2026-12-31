@@ -1,15 +1,15 @@
 <p align="center">
-  <a href="https://erenhan1.github.io/koltuk-90/"><img src="docs/kapak.png" alt="Koltuk '90: 1990'lar Türkiye'sinde bir başbakanlık odası, piksel çizim" width="100%"></a>
+  <a href="https://erenhan1.github.io/koltuk-90/"><img src="docs/kapak.jpg" alt="Koltuk '90: 1990'lar Türkiye'sinde bir başbakanlık odası. Telefon çalıyor, kapıda biri bekliyor, televizyonda son dakika haberi var" width="100%"></a>
 </p>
 
 <h3 align="center"><a href="https://erenhan1.github.io/koltuk-90/">▶ Tarayıcıda oyna</a></h3>
-<p align="center">Ücretsiz. Kurulum ve üyelik yok. Bilgisayarda ve telefonda, yaklaşık 10 dakika.</p>
+<p align="center">Ücretsiz, üyelik yok. Bilgisayarda ve telefonda, bir oyun yaklaşık 20 dakika.</p>
 
 ---
 
 Telefon çalıyor, faks kâğıt kusuyor, kapıda biri bekliyor. **Koltuk '90**, 1990'dan 2000'in sonuna kadar başbakanlık odasında geçen, gerçek zamanlı bir karar oyunu. Olaylar gerçek; kişiler ve partiler kurgusal.
 
-<p align="center"><img src="docs/tanitim.gif" alt="Kırmızı telefon çalıyor, karar veriliyor, ertesi günün gazetesi dönerek geliyor" width="760"></p>
+<p align="center"><img src="docs/tanitim.gif" alt="Kapı çalıyor, ilk cep telefonu için karar veriliyor, ertesi günün gazetesi açılıyor" width="640"></p>
 
 ## Nasıl oynanır
 
@@ -18,21 +18,31 @@ Telefon çalıyor, faks kâğıt kusuyor, kapıda biri bekliyor. **Koltuk '90**,
 3. **Manşeti gör.** Ertesi günün gazetesi kararını yazar.
 4. **Koltukta kal.** Göstergelerden biri sıfırlanırsa Meclis'te güvenoyu ararsın. Bulamazsan sekiz ay muhalefettesin.
 
-| Makam odası | Güvenoyu |
+| Kararlar resimli | Ankara unutmaz |
 |:--:|:--:|
-| <img src="docs/oda.png" alt="Telefon, faks, kapı, televizyon ve evrakın aynı anda beklediği makam odası"> | <img src="docs/meclis.png" alt="Yarım daire Meclis salonu; ikna edilebilecek vekiller sarı yanıyor"> |
-| Beş eşya, beş ayrı dert | Sarı yanan sıralardaki kararsızları ikna et |
+| <img src="docs/karar.jpg" alt="Cep telefonu olayı: iki seçenek, her birinin yanında kendi resmi"> | <img src="docs/zincir.jpg" alt="5 Nisan kararları: kart, 1991'de verilen zamları hatırlatıyor"> |
+| Her olayın ve her seçeneğin kendi resmi var | 1991'de dağıttığın zam 1994'te karşına çıkar |
 
-| Ağır olaylar | Telefonda |
+| Güvenoyu | Ağır olaylar |
 |:--:|:--:|
-| <img src="docs/agir-olay.png" alt="17 Ağustos depremi haberi, karartılmış oda"> | <img src="docs/telefon.png" alt="Oyunun telefondaki görünümü" width="260"> |
-| Oda kararır, oyun durur. Orada espri yok. | Dikey ve yatay ekranda oynanır |
+| <img src="docs/meclis.jpg" alt="Yarım daire Meclis salonu; ikna edilebilecek vekiller sarı yanıyor"> | <img src="docs/agir-olay.jpg" alt="17 Ağustos depremi haberi, karartılmış oda, siyah beyaz resimler"> |
+| Sarı yanan sıralardaki kararsızları ikna et | Oda kararır, oyun durur. Orada espri yok. |
+
+## Neler var
+
+- **126 gerçek olay.** 61'i ülkenin gündemi, 65'i daha küçük haberler. Küçüklerin yaklaşık yarısı çıkar, her oyun farklı olur. Aralara 18 kurgusal gündelik iş karışır.
+- **Geri dönen kararlar.** Bazı olaylar yıllar sonra eski kararını hatırlar; metin, seçenekler ve sonuç buna göre değişir.
+- **Kaldığın yerden devam.** Oyun kapansa da kayıt tarayıcında durur.
+- **Telefona kurulur.** Ana ekrana ekleyip internetsiz oynayabilirsin.
+- **Dönemin sesleri.** Çanlı telefon, faks, kapı, tüplü televizyon. İstersen kapatırsın.
+
+<p align="center"><img src="docs/telefon.jpg" alt="Oyunun telefondaki görünümü: İnternet diye bir şey" width="300"></p>
 
 ## Oyunun gazetesinden
 
-<p align="center"><img src="docs/kupurler.png" alt="Oyundaki MANŞET gazetesinden altı kupür: çanak antenler, madenci yürüyüşü, internet, 5 Nisan kararları, Gümrük Birliği ve Avrupa kupası" width="100%"></p>
+<p align="center"><img src="docs/kupurler.jpg" alt="Oyundaki MANŞET gazetesinden üç sayfa: Faks bize yeter, Başbakan cepten aradı, Her şeye zam" width="100%"></p>
 
-<sub>MANŞET kurgusal bir gazetedir; başlıklar oyundan alınmıştır. Arkasındaki olaylar gerçektir.</sub>
+<sub>MANŞET kurgusal bir gazetedir; sayfalar oyundan alınmıştır. Arkasındaki olaylar gerçektir.</sub>
 
 ## Gerçek 90'lar
 
@@ -52,18 +62,23 @@ git clone https://github.com/erenhan1/koltuk-90.git
 cd koltuk-90
 npm install
 npm run dev      # http://localhost:5190
-npm test         # kurallar ve oyun süresi
-npm run build    # tek dosya: dist/index.html
+npm test         # kurallar, denge, kayıt, sesler, resimler
+npm run build    # dist/ klasörüne yayına hazır oyun
 ```
 
 | Yer | İçerik |
 |---|---|
-| `src/data/events.json` | Bütün olaylar: 61 tarihli (`E`), 18 gündelik (`F`) |
+| `src/data/events.json` | 61 büyük olay (`E`) ve 18 gündelik iş (`F`) |
+| `src/data/extras.json` | 65 küçük olay; her oyunda yaklaşık yarısı çıkar |
+| `src/data/chains.json` | Yıllar sonra geri dönen kararlar: hatırlatma metinleri ve değişen seçenekler |
 | `src/engine.ts` | Oyun kuralları, ekrandan bağımsız |
-| `src/scene/` | Odayı, kartları ve Meclis'i kodla çizen piksel ressamı |
-| `src/main.ts`, `src/sound.ts` | Arayüz ve sesler |
+| `src/scene/`, `src/art/` | Oda, Meclis ve kart resimleri |
+| `src/paper/` | MANŞET gazetesi. Sayfalara bakmak için: `/gazete.html` |
+| `src/audio/`, `src/sound.ts` | Kodla üretilen sesler. Dinlemek için: `/ofis-sesleri.html` |
+| `src/save.ts`, `src/install.ts`, `pwa/` | Kayıt, telefona kurma, internetsiz oyun |
+| `public/olay/` | Olay (`s14.webp`) ve seçenek (`s14-0.webp`) resimleri |
 | `prototype/`, `mockup/` | Oyunun ilk hâli ve onaylanan oda taslağı |
-| `test/` | Kuralların ilk hâliyle aynı kaldığını ve oyun süresini ölçen testler |
+| `test/` | Kuralları, dengeyi, süreyi, kaydı, sesleri ve resimleri denetleyen testler |
 
 ### Bir olayın yapısı
 
@@ -72,7 +87,10 @@ npm run build    # tek dosya: dist/index.html
   "id": "s14", "mi": 39, "ch": "kapi",
   "t": "İnternet diye bir şey",
   "x": "Danışmanınız heyecanla içeri girdi…",
-  "o": [["'Faksımız var ya' de", [0, 1, 0, -2, 0], "Başbakan: Faks bize yeter"]],
+  "o": [
+    ["Ödenek ver", [0, -3, 2, 4, -1], "Devlet internete girdi, ne olduğunu soran çok"],
+    ["'Faksımız var ya' de", [1, 2, 1, -3, 0], "Başbakan: Faks bize yeter"]
+  ],
   "heavy": false, "auto": false
 }
 ```
@@ -87,6 +105,8 @@ Hata bildirimi ve öneri için [issue aç](https://github.com/erenhan1/koltuk-90
 - Olaylar gerçek ve kaynağı gösterilebilir olmalı; kişi ve parti adı geçmez.
 - Can kaybı olan olaylarda (`"heavy": true`) espri yapılmaz.
 
+Yeni bir olay eklersen resimleri de gerekir: olay için 640×224, her seçenek için 240×180 piksel WebP.
+
 ## Kaynaklar
 
 Fotoğraflar Wikimedia Commons'tan alındı, yalnızca küçültüldü:
@@ -99,6 +119,6 @@ Yazı tipleri: Jersey 15, VT323 ve IBM Plex Mono (SIL Open Font License).
 
 ## Lisans
 
-Kod, oyun metinleri ve çizimler [MIT lisansıyla](LICENSE) paylaşılır: telif satırını ve lisans metnini koruyarak kullanabilir, değiştirebilir ve satabilirsin. Yukarıdaki fotoğraflar ve yazı tipleri kendi lisanslarına tabidir.
+Kod ve oyun metinleri [MIT lisansıyla](LICENSE) paylaşılır: telif satırını ve lisans metnini koruyarak kullanabilir, değiştirebilir ve satabilirsin. Yukarıdaki fotoğraflar ve yazı tipleri kendi lisanslarına tabidir. Boyalı resimler (`src/art/`, `public/` ve `docs/` içindeki ekran görüntüleri) MIT lisansına dahil değildir; oyunun dışında kullanmak için izin iste.
 
 <sub>Ekmek fiyatı ve göstergeler oyun değeridir, resmî veri değildir.</sub>
